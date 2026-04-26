@@ -1,0 +1,61 @@
+{
+  "name": "snaptrans",
+  "version": "0.1.0",
+  "description": "轻量桌面截屏翻译工具",
+  "main": "./out/main/main.js",
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.17.0",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "tsc --noEmit && electron-vite build",
+    "pack": "pnpm run build && electron-builder --dir && pnpm run clean:release-metadata",
+    "dist": "pnpm run build && electron-builder --dir -p never && pnpm run clean:release-metadata",
+    "clean:release-metadata": "powershell -NoProfile -Command \"Remove-Item -LiteralPath 'release\\builder-debug.yml' -ErrorAction SilentlyContinue\""
+  },
+  "dependencies": {
+    "node-screenshots": "^0.2.1",
+    "node-screenshots-win32-x64-msvc": "0.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.3",
+    "electron": "^40.8.5",
+    "electron-builder": "^26.8.1",
+    "electron-vite": "^4.0.0",
+    "typescript": "^5.8.3",
+    "vite": "^7.3.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
+  },
+  "build": {
+    "appId": "com.snaptrans.desktop",
+    "productName": "SnapTrans",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build",
+        "to": "build",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "afterPack": "scripts/after-pack.cjs",
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    }
+  }
+}
