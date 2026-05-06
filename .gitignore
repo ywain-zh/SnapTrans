@@ -1,6 +1,7 @@
 node_modules/
 out/
 release/
+native/**/target/
 *.log
 .DS_Store
 config.json

@@ -19,7 +19,21 @@ pnpm run dist
 Start-Process .\release\win-unpacked\SnapTrans.exe
 ```
 
-`pnpm run dist` 会自动执行类型检查、前端/主进程构建，并只重新生成 `release\win-unpacked` 目录包。不要再保留或运行外层的 portable exe。
+`pnpm run dist` 会自动先构建 Windows 原生截屏 helper，再执行类型检查、前端/主进程构建，并只重新生成 `release\win-unpacked` 目录包，同时清理外层残留的 portable exe。不要再保留或运行外层的 portable exe。
+
+## Native Helper 依赖
+
+当前 Windows 版本内置 `resources\bin\snaptrans-capture-helper.exe`，用于轻量预截图。打包机需要安装 Rust stable MSVC 工具链，并能在命令行执行：
+
+```powershell
+cargo --version
+```
+
+如果这条命令不可用，先安装 Rust stable MSVC 后再打包。项目的 `pnpm run build:native` 会生成：
+
+```text
+native\snaptrans-capture-helper\target\release\snaptrans-capture-helper.exe
+```
 
 ## 更新菜单说明
 
@@ -40,3 +54,4 @@ Start-Process .\release\win-unpacked\SnapTrans.exe
 - 不要运行或保留外层 `SnapTrans-*-portable.exe`，统一使用 `release\win-unpacked\SnapTrans.exe`。
 - 不要手动改 `release` 输出目录，固定使用 `package.json` 里的 `build.directories.output`。
 - 图标资源固定在 `build` 目录，打包时会复制到 `release\win-unpacked\resources\build`。
+- 原生截屏 helper 固定复制到 `release\win-unpacked\resources\bin\snaptrans-capture-helper.exe`。

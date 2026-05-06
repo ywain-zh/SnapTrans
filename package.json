@@ -10,15 +10,13 @@
   "scripts": {
     "dev": "electron-vite dev",
     "start": "electron-vite preview",
-    "build": "tsc --noEmit && electron-vite build",
+    "build:native": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-native-helper.ps1",
+    "build": "pnpm run build:native && tsc --noEmit && electron-vite build",
     "pack": "pnpm run build && electron-builder --dir && pnpm run clean:release-metadata",
     "dist": "pnpm run build && electron-builder --dir -p never && pnpm run clean:release-metadata",
-    "clean:release-metadata": "powershell -NoProfile -Command \"Remove-Item -LiteralPath 'release\\builder-debug.yml' -ErrorAction SilentlyContinue\""
+    "clean:release-metadata": "powershell -NoProfile -Command \"Remove-Item -LiteralPath 'release\\builder-debug.yml' -ErrorAction SilentlyContinue; Remove-Item -LiteralPath 'release\\builder-effective-config.yaml' -ErrorAction SilentlyContinue; Remove-Item -Path 'release\\SnapTrans-*-portable.exe' -ErrorAction SilentlyContinue\""
   },
-  "dependencies": {
-    "node-screenshots": "^0.2.1",
-    "node-screenshots-win32-x64-msvc": "0.2.1"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@types/node": "^22.9.3",
     "electron": "^40.8.5",
@@ -50,6 +48,10 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "native/snaptrans-capture-helper/target/release/snaptrans-capture-helper.exe",
+        "to": "bin/snaptrans-capture-helper.exe"
       }
     ],
     "afterPack": "scripts/after-pack.cjs",

@@ -94,7 +94,7 @@ AI 翻译只输出译文，不输出解释或总结。
 
 ### 截图失败
 
-Windows 下 `node-screenshots` 依赖原生运行环境；如果运行时报错，请安装 Microsoft Visual C++ Redistributable 后重试。
+Windows 下会优先使用内置的 `snaptrans-capture-helper.exe` 做轻量截图；如果 helper 不可用，程序会自动回退 Electron 截图能力。打包前请确认 `cargo --version` 可用。
 
 ### OCR 提示未配置
 
@@ -106,8 +106,7 @@ Windows 下 `node-screenshots` 依赖原生运行环境；如果运行时报错�
 
 ## 后续 TODO
 
-- 优化多屏幕和高 DPI 裁剪准确性。
-- 支持更完善的快捷键录制控件。
+- 根据真实使用反馈继续优化多屏、高 DPI 和窗口遮挡场景。
 - 优化 OCR 文本排序和段落合并。
 - 增加更细致的错误状态和引擎切换提示。
 - 补充端到端 UI 自动化验证。

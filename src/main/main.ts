@@ -7,7 +7,7 @@ import { testBaiduOcr } from "./services/baiduOcr";
 import { ConfigStore } from "./services/configStore";
 import { testAI } from "./services/aiTranslator";
 import { testDeepLX } from "./services/deeplxTranslator";
-import { captureSelection } from "./services/screenshot";
+import { captureSelection, cleanupStaleCaptureFiles } from "./services/screenshot";
 import { errorMessage } from "./services/security";
 import { recognizeOcr, testOcr } from "./services/ocrService";
 import { testTencentOcr } from "./services/tencentOcr";
@@ -22,6 +22,7 @@ const longTextThreshold = 500;
 
 let tray: Tray | null = null;
 let captureWindow: BrowserWindow | null = null;
+let captureWindowReady: Promise<void> | null = null;
 let resultWindow: BrowserWindow | null = null;
 let settingsWindow: BrowserWindow | null = null;
 let registeredShortcuts: Partial<Record<CaptureMode, string>> = {};
@@ -52,10 +53,12 @@ app.on("second-instance", () => {
 });
 
 app.whenReady().then(() => {
+  cleanupStaleCaptureFiles();
   ensureConfig();
   registerIpc();
   createTray();
   registerShortcuts();
+  prewarmCaptureWindow();
 });
 
 app.on("will-quit", () => {
@@ -176,17 +179,40 @@ function restoreShortcuts(shortcuts: Partial<Record<CaptureMode, string>>): void
 }
 
 function startCapture(mode: CaptureMode = "translate"): void {
+  void startCaptureInternal(mode);
+}
+
+function prewarmCaptureWindow(): void {
+  if (captureWindow && !captureWindow.isDestroyed()) return;
+  captureWindow = createCaptureWindow();
+}
+
+async function startCaptureInternal(mode: CaptureMode = "translate"): Promise<void> {
   if (captureInProgress) {
     captureWindow?.show();
     captureWindow?.focus();
     return;
   }
-  activeCaptureMode = mode;
-  if (!captureWindow || captureWindow.isDestroyed()) captureWindow = createCaptureWindow();
-  captureWindow.setBounds(screen.getPrimaryDisplay().bounds);
-  captureWindow.show();
-  captureWindow.focus();
-  captureWindow.webContents.send("capture:reset", mode);
+  const config = configStore.read();
+  try {
+    activeCaptureMode = mode;
+    const targetDisplay = screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
+    if (!captureWindow || captureWindow.isDestroyed()) captureWindow = createCaptureWindow();
+    await waitForCaptureWindowReady(captureWindow);
+    if (!captureWindow || captureWindow.isDestroyed()) return;
+    captureWindow.setBounds(targetDisplay.bounds);
+    prepareCaptureLaunch(captureWindow, mode, targetDisplay.bounds);
+    captureWindow.show();
+    captureWindow.focus();
+    captureWindow.setAlwaysOnTop(true, "screen-saver");
+  } catch (error) {
+    updateState({
+      ...currentState,
+      mode,
+      status: "ocr-error",
+      message: errorMessage(error, config),
+    });
+  }
 }
 
 function createCaptureWindow(): BrowserWindow {
@@ -214,13 +240,24 @@ function createCaptureWindow(): BrowserWindow {
     },
   });
   win.setAlwaysOnTop(true, "screen-saver");
+  win.setContentProtection(true);
+  captureWindowReady = new Promise((resolve) => {
+    win.webContents.once("did-finish-load", () => resolve());
+    win.webContents.once("did-fail-load", () => resolve());
+  });
   loadRenderer(win, "capture.html");
+  win.on("closed", () => {
+    if (captureWindow === win) {
+      captureWindow = null;
+      captureWindowReady = null;
+    }
+  });
   return win;
 }
 
 function createResultWindow(rect?: CaptureRect): BrowserWindow {
   const bounds = rect ? getResultBounds(rect) : getResultHomeBounds();
-  const shouldFloat = Boolean(rect);
+  const shouldFloat = true;
   if (resultWindow && !resultWindow.isDestroyed()) {
     resultWindow.setBounds(bounds);
     resultWindow.setAlwaysOnTop(shouldFloat, shouldFloat ? "floating" : "normal");
@@ -359,9 +396,7 @@ async function handleCapture(rect: CaptureRect, mode: CaptureMode = "translate")
       rect,
     });
 
-    await prepareCaptureSnapshot();
     lastImageBase64 = await captureSelection(rect);
-    await finishCaptureSnapshot();
     updateState({ ...currentState, status: "recognizing", mode, message: "正在识别文字" });
     const ocr = await recognizeOcr(lastImageBase64, config);
     const sourceLanguage = normalizeLanguageCode(ocr.language === AUTO_LANGUAGE ? detectLanguageFromText(ocr.text) : ocr.language);
@@ -402,7 +437,6 @@ async function handleCapture(rect: CaptureRect, mode: CaptureMode = "translate")
       message: "翻译完成",
     });
   } catch (error) {
-    await finishCaptureSnapshot();
     const message = errorMessage(error, config);
     updateState({
       ...currentState,
@@ -504,27 +538,16 @@ function hideCapture(): void {
   captureWindow?.hide();
 }
 
-function restoreCaptureWindow(): void {
-  if (!captureWindow || captureWindow.isDestroyed()) return;
-  captureWindow.show();
-  captureWindow.focus();
-  captureWindow.setAlwaysOnTop(true, "screen-saver");
+async function waitForCaptureWindowReady(win: BrowserWindow): Promise<void> {
+  if (captureWindowReady) await captureWindowReady;
+  if (win.isDestroyed()) return;
 }
 
-async function prepareCaptureSnapshot(): Promise<void> {
-  if (!captureWindow || captureWindow.isDestroyed()) return;
-  await captureWindow.webContents.executeJavaScript(`
-    document.documentElement.classList.add("snapshot-capturing");
-    new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-  `);
-}
-
-async function finishCaptureSnapshot(): Promise<void> {
-  if (!captureWindow || captureWindow.isDestroyed()) return;
-  await captureWindow.webContents.executeJavaScript(`
-    document.documentElement.classList.remove("snapshot-capturing");
-    new Promise((resolve) => requestAnimationFrame(resolve));
-  `);
+function prepareCaptureLaunch(win: BrowserWindow, mode: CaptureMode, displayBounds: CaptureRect): void {
+  win.webContents.send("capture:reset", {
+    mode,
+    displayBounds,
+  });
 }
 
 function loadRenderer(win: BrowserWindow, file: string): void {

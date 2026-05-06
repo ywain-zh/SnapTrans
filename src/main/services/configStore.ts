@@ -28,7 +28,7 @@ export class ConfigStore {
 }
 
 function mergeConfig(saved: Partial<AppConfig>): AppConfig {
-    return {
+  return {
     ...DEFAULT_CONFIG,
     ...saved,
     baiduOcr: { ...DEFAULT_CONFIG.baiduOcr, ...saved.baiduOcr },

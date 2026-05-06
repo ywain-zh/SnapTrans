@@ -1,5 +1,13 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { AppConfig, CaptureMode, CaptureRect, OcrOptions, ResultWindowState, TestResult, TranslationEngine } from "../shared/types";
+import type {
+  AppConfig,
+  CaptureResetPayload,
+  CaptureRect,
+  OcrOptions,
+  ResultWindowState,
+  TestResult,
+  TranslationEngine,
+} from "../shared/types";
 
 const api = {
   capture: {
@@ -15,8 +23,8 @@ const api = {
       ipcRenderer.on("capture:state", listener);
       return () => ipcRenderer.removeListener("capture:state", listener);
     },
-    onReset: (callback: (mode: CaptureMode) => void) => {
-      const listener = (_event: Electron.IpcRendererEvent, mode: CaptureMode) => callback(mode);
+    onReset: (callback: (payload: CaptureResetPayload) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: CaptureResetPayload) => callback(payload);
       ipcRenderer.on("capture:reset", listener);
       return () => ipcRenderer.removeListener("capture:reset", listener);
     },

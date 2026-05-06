@@ -6,7 +6,6 @@ export default defineConfig({
     build: {
       rollupOptions: {
         input: resolve(__dirname, "src/main/main.ts"),
-        external: ["node-screenshots"],
       },
     },
   },

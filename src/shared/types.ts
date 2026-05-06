@@ -54,6 +54,11 @@ export type CapturePayload = {
   rect: CaptureRect;
 };
 
+export type CaptureResetPayload = {
+  mode: CaptureMode;
+  displayBounds: CaptureRect;
+};
+
 export type OcrResult = {
   text: string;
   language?: string;

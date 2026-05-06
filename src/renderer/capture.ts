@@ -1,6 +1,6 @@
 import "./styles/global.css";
 import "./capture.css";
-import type { CaptureMode, CaptureRect, OcrOptions, ResultWindowState } from "../shared/types";
+import type { CaptureMode, CaptureRect, CaptureResetPayload, OcrOptions, ResultWindowState } from "../shared/types";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App root not found");
@@ -32,6 +32,7 @@ app.innerHTML = `
         <span class="divider"></span>
         <button id="ai-retry" class="toolbar-btn ai-action hidden">AI翻译</button>
         <button id="confirm" class="toolbar-btn primary">翻译</button>
+        <button id="close" class="toolbar-btn close-action" title="关闭" aria-label="关闭截屏窗口">X</button>
       </div>
     </div>
   </div>
@@ -44,6 +45,7 @@ const inlineResult = document.querySelector<HTMLDivElement>(".inline-result")!;
 const inlineText = document.querySelector<HTMLDivElement>("#inline-text")!;
 const toolbarStatus = document.querySelector<HTMLSpanElement>(".toolbar-status")!;
 const confirmButton = document.querySelector<HTMLButtonElement>("#confirm")!;
+const closeButton = document.querySelector<HTMLButtonElement>("#close")!;
 const compareButton = document.querySelector<HTMLButtonElement>("#compare")!;
 const copyButton = document.querySelector<HTMLButtonElement>("#copy")!;
 const toggleSourceButton = document.querySelector<HTMLButtonElement>("#toggle-source")!;
@@ -57,6 +59,7 @@ let start: { x: number; y: number } | null = null;
 let current: CaptureRect | null = null;
 let currentState: ResultWindowState | null = null;
 let captureMode: CaptureMode = "translate";
+let displayBounds: CaptureRect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
 let displayMode: "translated" | "source" = "translated";
 let dragging = false;
 let toolbarDragging = false;
@@ -116,12 +119,18 @@ document.addEventListener("mouseup", () => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") window.snaptrans.capture.cancel();
+  if (event.key === "Escape") closeCapture();
   if (event.key === "Enter") confirmSelection();
 });
 
 document.querySelector<HTMLButtonElement>("#cancel")?.addEventListener("click", () => {
-  window.snaptrans.capture.cancel();
+  closeCapture();
+});
+
+closeButton.addEventListener("click", (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  closeCapture();
 });
 
 compareButton.addEventListener("click", (event) => {
@@ -187,6 +196,9 @@ copyButton.addEventListener("click", async (event) => {
   if (!text) return;
   const result = await window.snaptrans.capture.copy(text);
   toolbarStatus.textContent = result.message;
+  if (result.ok && currentState?.mode === "ocr") {
+    window.snaptrans.capture.cancel();
+  }
 });
 
 document.addEventListener("visibilitychange", () => {
@@ -206,12 +218,20 @@ function confirmSelection(): void {
   copyButton.classList.add("hidden");
   inlineResult.classList.remove("hidden");
   inlineText.textContent = captureMode === "ocr" ? "正在准备 OCR..." : "正在准备截图...";
-  window.snaptrans.capture.confirm(current);
+  window.snaptrans.capture.confirm(toGlobalRect(current));
 }
 
-function resetSelection(mode: CaptureMode = captureMode): void {
+function closeCapture(): void {
   clearAutoConfirmTimer();
-  captureMode = mode;
+  window.snaptrans.capture.cancel();
+}
+
+function resetSelection(payload?: CaptureResetPayload): void {
+  clearAutoConfirmTimer();
+  if (payload) {
+    captureMode = payload.mode;
+    displayBounds = payload.displayBounds;
+  }
   start = null;
   current = null;
   currentState = null;
@@ -344,7 +364,7 @@ function renderState(next: ResultWindowState): void {
   currentState = next;
   captureMode = next.mode;
   if (next.rect) {
-    current = next.rect;
+    current = toLocalRect(next.rect);
     renderSelection();
   }
 
@@ -363,6 +383,24 @@ function renderState(next: ResultWindowState): void {
   aiRetryButton.classList.toggle("hidden", !next.sourceText);
 
   if (!isBusy()) confirming = false;
+}
+
+function toGlobalRect(rect: CaptureRect): CaptureRect {
+  return {
+    x: rect.x + displayBounds.x,
+    y: rect.y + displayBounds.y,
+    width: rect.width,
+    height: rect.height,
+  };
+}
+
+function toLocalRect(rect: CaptureRect): CaptureRect {
+  return {
+    x: rect.x - displayBounds.x,
+    y: rect.y - displayBounds.y,
+    width: rect.width,
+    height: rect.height,
+  };
 }
 
 function renderInlineIdle(): void {
