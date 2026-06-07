@@ -1,5 +1,6 @@
 export type TranslationEngine = "deeplx" | "ai";
 export type CaptureMode = "translate" | "ocr";
+export type OcrProvider = "tencent" | "baidu";
 
 export type CaptureRect = {
   x: number;
@@ -40,6 +41,7 @@ export type AIConfig = {
 export type AppConfig = {
   baiduOcr: BaiduOcrConfig;
   tencentOcr: TencentOcrConfig;
+  preferredOcrProvider: OcrProvider;
   deeplx: DeepLXConfig;
   ai: AIConfig;
   defaultEngine: TranslationEngine;
@@ -112,6 +114,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     secretId: "",
     secretKey: "",
   },
+  preferredOcrProvider: "tencent",
   deeplx: {
     baseUrl: "http://127.0.0.1:1188/translate",
     apiKey: "",

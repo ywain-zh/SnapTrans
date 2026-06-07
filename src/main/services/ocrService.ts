@@ -1,4 +1,4 @@
-import type { AppConfig, OcrResult, TestResult } from "../../shared/types";
+import type { AppConfig, OcrProvider, OcrResult, TestResult } from "../../shared/types";
 import { recognizeBaiduOcrAttempt, testBaiduOcr } from "./baiduOcr";
 import { errorMessage } from "./security";
 import { recognizeTencentOcr, testTencentOcr } from "./tencentOcr";
@@ -22,10 +22,10 @@ export async function recognizeOcr(imageBase64: string, config: AppConfig): Prom
 }
 
 export async function testOcr(config: AppConfig): Promise<TestResult> {
-  const tests = [
+  const tests = sortByPreferredProvider(config.preferredOcrProvider, [
     { label: "腾讯云 OCR", test: () => testTencentOcr(config) },
     { label: "百度云 OCR", test: () => testBaiduOcr(config) },
-  ];
+  ]);
   const errors: string[] = [];
 
   for (const item of tests) {
@@ -39,11 +39,17 @@ export async function testOcr(config: AppConfig): Promise<TestResult> {
 
 function buildOcrAttempts(imageBase64: string, config: AppConfig): OcrAttempt[] {
   const baiduHighLanguage = config.baiduOcr.multiLanguage ? "auto_detect" : "CHN_ENG";
-  return [
+  const tencentAttempts = [
     {
       label: "腾讯云 OCR 高精度版",
       recognize: () => recognizeTencentOcr(imageBase64, config, true),
     },
+    {
+      label: "腾讯云 OCR 标准版",
+      recognize: () => recognizeTencentOcr(imageBase64, config, false),
+    },
+  ];
+  const baiduAttempts = [
     {
       label: "百度 OCR 高精度版",
       recognize: () => recognizeBaiduOcrAttempt(imageBase64, config, "accurate_basic", baiduHighLanguage),
@@ -53,12 +59,17 @@ function buildOcrAttempts(imageBase64: string, config: AppConfig): OcrAttempt[] 
       recognize: () => recognizeBaiduOcrAttempt(imageBase64, config, "accurate", baiduHighLanguage),
     },
     {
-      label: "腾讯云 OCR 标准版",
-      recognize: () => recognizeTencentOcr(imageBase64, config, false),
-    },
-    {
       label: "百度 OCR 标准版",
       recognize: () => recognizeBaiduOcrAttempt(imageBase64, config, "general_basic", "CHN_ENG"),
     },
   ];
+
+  return config.preferredOcrProvider === "baidu"
+    ? [...baiduAttempts, ...tencentAttempts]
+    : [...tencentAttempts, ...baiduAttempts];
+}
+
+function sortByPreferredProvider<T extends { label: string }>(preferredProvider: OcrProvider, items: T[]): T[] {
+  const providerName = preferredProvider === "baidu" ? "百度" : "腾讯";
+  return [...items].sort((left, right) => Number(!left.label.includes(providerName)) - Number(!right.label.includes(providerName)));
 }

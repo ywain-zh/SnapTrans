@@ -28,7 +28,7 @@ app.innerHTML = `
         <button id="cancel" class="toolbar-btn">取消</button>
         <button id="reset" class="toolbar-btn">重新选择</button>
         <button id="toggle-source" class="toolbar-btn hidden">显示原文</button>
-        <button id="copy" class="toolbar-btn hidden">复制</button>
+        <button id="copy" class="toolbar-btn copy-action hidden">复制</button>
         <span class="divider"></span>
         <button id="ai-retry" class="toolbar-btn ai-action hidden">AI翻译</button>
         <button id="confirm" class="toolbar-btn primary">翻译</button>
@@ -242,6 +242,7 @@ function resetSelection(payload?: CaptureResetPayload): void {
   toolbarPosition = null;
   selection.classList.add("hidden");
   toolbar.classList.remove("dragging");
+  toolbar.classList.toggle("ocr-mode", captureMode === "ocr");
   resetToolbarPosition();
   inlineResult.classList.add("hidden");
   inlineText.textContent = "";
@@ -363,6 +364,7 @@ function getInlineTextLayout(rect: CaptureRect): { fontSize: number; lineHeight:
 function renderState(next: ResultWindowState): void {
   currentState = next;
   captureMode = next.mode;
+  toolbar.classList.toggle("ocr-mode", next.mode === "ocr");
   if (next.rect) {
     current = toLocalRect(next.rect);
     renderSelection();

@@ -3,6 +3,11 @@
     "apiKey": "YOUR_BAIDU_OCR_API_KEY",
     "secretKey": "YOUR_BAIDU_OCR_SECRET_KEY"
   },
+  "tencentOcr": {
+    "secretId": "YOUR_TENCENT_OCR_SECRET_ID",
+    "secretKey": "YOUR_TENCENT_OCR_SECRET_KEY"
+  },
+  "preferredOcrProvider": "tencent",
   "deeplx": {
     "baseUrl": "http://127.0.0.1:1188/translate",
     "apiKey": "YOUR_DEEPLX_API_KEY_OPTIONAL"

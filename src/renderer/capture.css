@@ -252,6 +252,32 @@ body,
   background: var(--color-primary);
 }
 
+.toolbar.ocr-mode #confirm {
+  order: 30;
+}
+
+.toolbar.ocr-mode .copy-action {
+  order: 40;
+  color: #ffffff;
+  background: #16a34a;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(134, 239, 172, 0.3), 0 4px 12px rgba(22, 163, 74, 0.3);
+}
+
+.toolbar.ocr-mode .copy-action:hover {
+  background: #22c55e;
+  color: #ffffff;
+}
+
+.toolbar.ocr-mode .copy-action:disabled {
+  background: #3f6212;
+  color: #d9f99d;
+}
+
+.toolbar.ocr-mode #close {
+  order: 50;
+}
+
 .toolbar-btn.close-action {
   width: 26px;
   height: 26px;

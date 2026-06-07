@@ -1,7 +1,7 @@
 import "./styles/global.css";
 import "./settings.css";
 import appIconUrl from "../../build/tray.png";
-import { DEFAULT_CONFIG, type AppConfig, type TestResult, type TranslationEngine } from "../shared/types";
+import { DEFAULT_CONFIG, type AppConfig, type OcrProvider, type TestResult, type TranslationEngine } from "../shared/types";
 import { SUPPORTED_LANGUAGES, normalizeLanguageCode } from "../shared/languages";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -39,6 +39,7 @@ app.innerHTML = `
             <button id="save-ocr-options" class="btn-base btn-primary">保存选项</button>
           </div>
           <div class="switch-row">
+            <label>优先 OCR 厂商<select id="preferredOcrProvider" class="form-input"><option value="tencent">腾讯云 OCR</option><option value="baidu">百度云 OCR</option></select></label>
             <label class="check"><input id="multiLanguage" type="checkbox" /> 多语言识别</label>
             <label class="check"><input id="ignoreLineBreaks" type="checkbox" /> 忽略 OCR 自动换行</label>
           </div>
@@ -49,9 +50,9 @@ app.innerHTML = `
             <div class="card-header">
               <div>
                 <h2>腾讯云 OCR</h2>
-                <p>默认优先使用高精度版，失败后进入百度 OCR 或腾讯标准版兜底。</p>
+                <p id="tencentProviderNote">优先使用高精度版，失败后使用标准版。</p>
               </div>
-              <span class="priority-badge">优先</span>
+              <span id="tencentPriorityBadge" class="priority-badge">优先</span>
             </div>
             <label>SecretId<input id="tencentSecretId" class="form-input" autocomplete="off" /></label>
             <label>SecretKey<input id="tencentSecretKey" type="password" class="form-input" autocomplete="off" /></label>
@@ -62,9 +63,9 @@ app.innerHTML = `
             <div class="card-header">
               <div>
                 <h2>百度云 OCR</h2>
-                <p>作为高精度和标准版兜底，继续使用现有免费额度。</p>
+                <p id="baiduProviderNote">作为高精度和标准版兜底，继续使用现有免费额度。</p>
               </div>
-              <span class="priority-badge secondary">兜底</span>
+              <span id="baiduPriorityBadge" class="priority-badge secondary">兜底</span>
             </div>
             <label>API Key<input id="baiduApiKey" class="form-input" autocomplete="off" /></label>
             <label>Secret Key<input id="baiduSecretKey" type="password" class="form-input" autocomplete="off" /></label>
@@ -72,7 +73,7 @@ app.innerHTML = `
             <p id="baiduStatus" class="card-status">密钥仅保存在本地配置文件。</p>
           </div>
         </div>
-        <div class="button-row ocr-chain-row"><button id="test-ocr" class="btn-base btn-default">测试 OCR 调用链</button><span class="hint-text">调用顺序：腾讯高精度 → 百度高精度 → 百度高精度含位置 → 腾讯标准 → 百度标准。</span></div>
+        <div class="button-row ocr-chain-row"><button id="test-ocr" class="btn-base btn-default">测试 OCR 调用链</button><span id="ocrChainHint" class="hint-text"></span></div>
       </section>
       <section id="deeplx" class="panel">
         <h1>DeepLX</h1>
@@ -146,6 +147,7 @@ function bindActions(): void {
   });
   document.querySelector("#save-shortcut")?.addEventListener("click", () => saveShortcutConfig());
   bindShortcutRecorder();
+  document.querySelector("#preferredOcrProvider")?.addEventListener("change", () => updateOcrProviderPreview(ocrProviderValue()));
   document.querySelector("#save-ocr-options")?.addEventListener("click", () => saveConfig("ocrOptionsStatus"));
   document.querySelector("#save-tencent-ocr")?.addEventListener("click", () => saveConfig("tencentStatus"));
   document.querySelector("#save-baidu-ocr")?.addEventListener("click", () => saveConfig("baiduStatus"));
@@ -221,6 +223,7 @@ function renderConfig(): void {
   setValue("baiduSecretKey", config.baiduOcr.secretKey);
   setValue("tencentSecretId", config.tencentOcr.secretId);
   setValue("tencentSecretKey", config.tencentOcr.secretKey);
+  setValue("preferredOcrProvider", config.preferredOcrProvider);
   setChecked("multiLanguage", config.baiduOcr.multiLanguage);
   setChecked("ignoreLineBreaks", config.baiduOcr.ignoreLineBreaks);
   setValue("deeplxBaseUrl", config.deeplx.baseUrl);
@@ -234,6 +237,7 @@ function renderConfig(): void {
   setValue("aiPrompt", config.ai.prompt);
   setValue("shortcut", config.shortcut);
   setValue("ocrShortcut", config.ocrShortcut);
+  updateOcrProviderPreview(config.preferredOcrProvider);
 }
 
 function readConfig(): AppConfig {
@@ -245,6 +249,7 @@ function readConfig(): AppConfig {
       ignoreLineBreaks: checked("ignoreLineBreaks"),
     },
     tencentOcr: { secretId: value("tencentSecretId"), secretKey: value("tencentSecretKey") },
+    preferredOcrProvider: ocrProviderValue(),
     deeplx: { baseUrl: value("deeplxBaseUrl"), apiKey: value("deeplxApiKey"), timeoutMs: numberValue("deeplxTimeout", 15000) },
     ai: { baseUrl: value("aiBaseUrl"), apiKey: value("aiApiKey"), model: value("aiModel"), prompt: value("aiPrompt"), timeoutMs: numberValue("aiTimeout", 20000), retries: integerValue("aiRetries", 1, 0) },
     defaultEngine: value("defaultEngine") as TranslationEngine,
@@ -254,6 +259,43 @@ function readConfig(): AppConfig {
     autoStart: checked("autoStart"),
     minimizeToTray: checked("minimizeToTray"),
   };
+}
+
+function ocrProviderValue(): OcrProvider {
+  return value("preferredOcrProvider") === "baidu" ? "baidu" : "tencent";
+}
+
+function updateOcrProviderPreview(preferredProvider: OcrProvider): void {
+  const tencentPreferred = preferredProvider === "tencent";
+  updatePriorityBadge("tencentPriorityBadge", tencentPreferred);
+  updatePriorityBadge("baiduPriorityBadge", !tencentPreferred);
+
+  const tencentNote = document.querySelector<HTMLParagraphElement>("#tencentProviderNote");
+  const baiduNote = document.querySelector<HTMLParagraphElement>("#baiduProviderNote");
+  const chainHint = document.querySelector<HTMLSpanElement>("#ocrChainHint");
+
+  if (tencentNote) {
+    tencentNote.textContent = tencentPreferred
+      ? "优先使用高精度版，失败后使用标准版。"
+      : "作为高精度和标准版兜底。";
+  }
+  if (baiduNote) {
+    baiduNote.textContent = tencentPreferred
+      ? "作为高精度和标准版兜底，继续使用现有免费额度。"
+      : "优先使用高精度版和含位置版，失败后使用标准版。";
+  }
+  if (chainHint) {
+    chainHint.textContent = tencentPreferred
+      ? "调用顺序：腾讯高精度 -> 腾讯标准 -> 百度高精度 -> 百度高精度含位置 -> 百度标准。"
+      : "调用顺序：百度高精度 -> 百度高精度含位置 -> 百度标准 -> 腾讯高精度 -> 腾讯标准。";
+  }
+}
+
+function updatePriorityBadge(id: string, isPreferred: boolean): void {
+  const badge = document.querySelector<HTMLSpanElement>(`#${id}`);
+  if (!badge) return;
+  badge.textContent = isPreferred ? "优先" : "兜底";
+  badge.classList.toggle("secondary", !isPreferred);
 }
 
 function value(id: string): string {
