@@ -35,5 +35,6 @@ function mergeConfig(saved: Partial<AppConfig>): AppConfig {
     tencentOcr: { ...DEFAULT_CONFIG.tencentOcr, ...saved.tencentOcr },
     deeplx: { ...DEFAULT_CONFIG.deeplx, ...saved.deeplx },
     ai: { ...DEFAULT_CONFIG.ai, ...saved.ai },
+    google: { ...DEFAULT_CONFIG.google, ...saved.google },
   };
 }

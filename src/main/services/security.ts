@@ -1,11 +1,14 @@
 import type { AppConfig } from "../../shared/types";
 
-const secretKeys = ["apiKey", "secretKey", "secretId", "access_token", "accessToken", "Authorization", "authorization"];
+const secretKeys = ["apiKey", "secretKey", "secretId", "password", "access_token", "accessToken", "Authorization", "authorization"];
 
 export function sanitizeSecret(input: unknown, config?: AppConfig): string {
   let text = typeof input === "string" ? input : JSON.stringify(input, null, 2);
 
   if (!text) return "";
+
+  const googlePassword = config?.google?.password;
+  if (googlePassword) text = text.split(googlePassword).join("***");
 
   for (const value of collectSecretValues(config)) {
     if (value) text = text.split(value).join(mask(value));
@@ -17,6 +20,7 @@ export function sanitizeSecret(input: unknown, config?: AppConfig): string {
   }
 
   text = text.replace(/Bearer\s+[A-Za-z0-9._\-]+/gi, "Bearer ***");
+  text = text.replace(/Basic\s+[A-Za-z0-9+/=]+/gi, "Basic ***");
   text = text.replace(/sk-[A-Za-z0-9._\-]+/g, "sk-***");
   return text;
 }

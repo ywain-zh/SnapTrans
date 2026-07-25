@@ -1,6 +1,7 @@
 import type { AppConfig, TranslationEngine, TranslateResult } from "../../shared/types";
 import { translateWithAI } from "./aiTranslator";
 import { translateWithDeepLX } from "./deeplxTranslator";
+import { translateWithGoogle } from "./googleTranslator";
 
 export async function translateText(
   engine: TranslationEngine,
@@ -13,5 +14,6 @@ export async function translateText(
   if (text.trim() === "未识别到文字") throw new Error("未识别到文字，无法翻译");
 
   if (engine === "ai") return translateWithAI(text, targetLanguage, config, sourceLanguage);
+  if (engine === "google") return translateWithGoogle(text, targetLanguage, config, sourceLanguage);
   return translateWithDeepLX(text, targetLanguage, config, sourceLanguage);
 }

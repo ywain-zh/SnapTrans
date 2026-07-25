@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from "electron";
 import type {
+  AIModel,
   AppConfig,
   CaptureResetPayload,
   CaptureRect,
@@ -47,13 +48,16 @@ const api = {
   },
   settings: {
     getConfig: () => ipcRenderer.invoke("settings:get-config") as Promise<AppConfig>,
-    saveConfig: (config: AppConfig) => ipcRenderer.invoke("settings:save-config", config) as Promise<TestResult>,
+    saveConfig: (config: AppConfig, validateGoogle = false) =>
+      ipcRenderer.invoke("settings:save-config", config, validateGoogle) as Promise<TestResult>,
     getConfigPath: () => ipcRenderer.invoke("settings:get-config-path") as Promise<string>,
     testOcr: (config: AppConfig) => ipcRenderer.invoke("settings:test-ocr", config) as Promise<TestResult>,
     testBaiduOcr: (config: AppConfig) => ipcRenderer.invoke("settings:test-baidu-ocr", config) as Promise<TestResult>,
     testTencentOcr: (config: AppConfig) => ipcRenderer.invoke("settings:test-tencent-ocr", config) as Promise<TestResult>,
     testDeepLX: (config: AppConfig) => ipcRenderer.invoke("settings:test-deeplx", config) as Promise<TestResult>,
     testAI: (config: AppConfig) => ipcRenderer.invoke("settings:test-ai", config) as Promise<TestResult>,
+    testGoogle: (config: AppConfig) => ipcRenderer.invoke("settings:test-google", config) as Promise<TestResult>,
+    getAIModels: (config: AppConfig) => ipcRenderer.invoke("settings:get-ai-models", config) as Promise<AIModel[]>,
   },
 };
 

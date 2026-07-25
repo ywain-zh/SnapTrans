@@ -1,4 +1,4 @@
-export type TranslationEngine = "deeplx" | "ai";
+export type TranslationEngine = "deeplx" | "ai" | "google";
 export type CaptureMode = "translate" | "ocr";
 export type OcrProvider = "tencent" | "baidu";
 
@@ -38,12 +38,25 @@ export type AIConfig = {
   retries: number;
 };
 
+export type GoogleTranslateConfig = {
+  baseUrl: string;
+  username: string;
+  password: string;
+  timeoutMs: number;
+};
+
+export type AIModel = {
+  id: string;
+  name?: string;
+};
+
 export type AppConfig = {
   baiduOcr: BaiduOcrConfig;
   tencentOcr: TencentOcrConfig;
   preferredOcrProvider: OcrProvider;
   deeplx: DeepLXConfig;
   ai: AIConfig;
+  google: GoogleTranslateConfig;
   defaultEngine: TranslationEngine;
   defaultTargetLanguage: string;
   shortcut: string;
@@ -127,6 +140,12 @@ export const DEFAULT_CONFIG: AppConfig = {
     prompt: DEFAULT_AI_PROMPT,
     timeoutMs: 20000,
     retries: 1,
+  },
+  google: {
+    baseUrl: "https://translate.zyspeed.xyz/v1/translate",
+    username: "translator",
+    password: "",
+    timeoutMs: 15000,
   },
   defaultEngine: "deeplx",
   defaultTargetLanguage: "中文",

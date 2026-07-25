@@ -34,6 +34,7 @@ app.innerHTML = `
         <select id="engine" class="engine-select">
           <option value="deeplx">DeepLX</option>
           <option value="ai">AI 翻译</option>
+          <option value="google">Google 翻译</option>
         </select>
         <button id="retry-ocr" class="btn-base btn-default">重新识别</button>
         <button id="retry-translate" class="btn-base btn-primary">重新翻译</button>
@@ -89,7 +90,7 @@ ignoreLineBreaksInput.addEventListener("change", () => {
   void saveOcrOptionsFromInputs();
 });
 targetLanguageEl.addEventListener("change", () => {
-  if (state) targetLabelEl.textContent = `翻译结果 (${state.engine === "ai" ? "AI" : "DeepLX"} → ${languageLabel(targetLanguageEl.value)})`;
+  if (state) targetLabelEl.textContent = `翻译结果 (${engineLabel(state.engine)} → ${languageLabel(targetLanguageEl.value)})`;
 });
 
 function render(next: ResultWindowState): void {
@@ -106,7 +107,7 @@ function render(next: ResultWindowState): void {
   engineEl.value = next.engine;
   renderLanguageOptions(next);
   sourceLabelEl.textContent = "识别原文";
-  targetLabelEl.textContent = `翻译结果 (${next.engine === "ai" ? "AI" : "DeepLX"} → ${languageLabel(next.targetLanguage)})`;
+  targetLabelEl.textContent = `翻译结果 (${engineLabel(next.engine)} → ${languageLabel(next.targetLanguage)})`;
   retryTranslateButton.textContent = shouldShowRetryText(next) ? "重新翻译" : "翻译";
   setBusy(isBusy(next.status));
   retryOcrButton.disabled = isBusy(next.status) || !next.rect;
@@ -162,6 +163,12 @@ function setBusy(busy: boolean): void {
   targetLanguageEl.disabled = busy;
   retryTranslateButton.disabled = busy;
   aiPolishButton.disabled = busy;
+}
+
+function engineLabel(engine: TranslationEngine): string {
+  if (engine === "ai") return "AI";
+  if (engine === "google") return "Google";
+  return "DeepLX";
 }
 
 function renderLanguageOptions(next: ResultWindowState): void {

@@ -34,7 +34,11 @@ export function normalizeLanguageCode(language: string | undefined, fallback = A
 
   const option = SUPPORTED_LANGUAGES.find((item) => {
     const normalized = value.toLowerCase();
-    return item.code.toLowerCase() === normalized || item.aliases.some((alias) => alias.toLowerCase() === normalized);
+    return (
+      item.code.toLowerCase() === normalized ||
+      item.label.toLowerCase() === normalized ||
+      item.aliases.some((alias) => alias.toLowerCase() === normalized)
+    );
   });
   return option?.code ?? value;
 }

@@ -5,8 +5,9 @@ import { DEFAULT_CONFIG } from "../shared/types";
 import { AUTO_LANGUAGE, detectLanguageFromText, normalizeLanguageCode } from "../shared/languages";
 import { testBaiduOcr } from "./services/baiduOcr";
 import { ConfigStore } from "./services/configStore";
-import { testAI } from "./services/aiTranslator";
+import { getAIModels, testAI } from "./services/aiTranslator";
 import { testDeepLX } from "./services/deeplxTranslator";
+import { testGoogle, validateGoogleCredentials } from "./services/googleTranslator";
 import { captureSelection, cleanupStaleCaptureFiles } from "./services/screenshot";
 import { errorMessage } from "./services/security";
 import { recognizeOcr, testOcr } from "./services/ocrService";
@@ -357,10 +358,14 @@ function registerIpc(): void {
 
   ipcMain.handle("settings:get-config", () => configStore.read());
   ipcMain.handle("settings:get-config-path", () => configStore.getPath());
-  ipcMain.handle("settings:save-config", (_event, config: AppConfig): TestResult => {
+  ipcMain.handle("settings:save-config", (_event, config: AppConfig, validateGoogle = false): TestResult => {
     try {
       const shortcutValidation = validateShortcuts(getConfiguredShortcuts(config));
       if (!shortcutValidation.ok) return shortcutValidation;
+      if (validateGoogle || config.defaultEngine === "google") {
+        const googleValidation = validateGoogleCredentials(config);
+        if (!googleValidation.ok) return googleValidation;
+      }
       configStore.write(config);
       app.setLoginItemSettings({ openAtLogin: config.autoStart });
       const shortcutResult = registerShortcuts(config);
@@ -375,6 +380,8 @@ function registerIpc(): void {
   ipcMain.handle("settings:test-tencent-ocr", (_event, config: AppConfig) => testTencentOcr(config));
   ipcMain.handle("settings:test-deeplx", (_event, config: AppConfig) => testDeepLX(config));
   ipcMain.handle("settings:test-ai", (_event, config: AppConfig) => testAI(config));
+  ipcMain.handle("settings:test-google", (_event, config: AppConfig) => testGoogle(config));
+  ipcMain.handle("settings:get-ai-models", (_event, config: AppConfig) => getAIModels(config));
 }
 
 async function handleCapture(rect: CaptureRect, mode: CaptureMode = "translate"): Promise<void> {

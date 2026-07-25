@@ -1,9 +1,15 @@
-import type { AppConfig, TestResult, TranslateResult } from "../../shared/types";
+import type { AIModel, AppConfig, TestResult, TranslateResult } from "../../shared/types";
 import { AUTO_LANGUAGE, languageLabel, normalizeLanguageCode } from "../../shared/languages";
 import { errorMessage } from "./security";
 
 type ChatCompletionResponse = {
   choices?: Array<{ message?: { content?: string } }>;
+  error?: { message?: string };
+};
+
+type ModelListResponse = {
+  data?: unknown;
+  models?: unknown;
   error?: { message?: string };
 };
 
@@ -43,12 +49,45 @@ export async function testAI(config: AppConfig): Promise<TestResult> {
   }
 }
 
-async function requestAI(text: string, targetLanguage: string, config: AppConfig, sourceLanguage: string): Promise<string> {
+export async function getAIModels(config: AppConfig): Promise<AIModel[]> {
+  if (!config.ai.baseUrl) throw new Error("AI Base URL 未配置");
+  if (!config.ai.apiKey) throw new Error("AI API Key 未配置");
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.ai.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), getAITimeout(config));
 
   try {
-    const response = await fetch(`${config.ai.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+    const response = await fetch(buildAIEndpoint(config.ai.baseUrl, "models"), {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${config.ai.apiKey}`,
+      },
+      signal: controller.signal,
+    });
+    const data = await readJson<ModelListResponse>(response, "AI 模型列表不是有效 JSON");
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || response.statusText || "获取 AI 模型失败");
+    }
+
+    const models = parseAIModels(data);
+    if (models.length === 0) throw new Error("AI 接口没有返回可用模型");
+    return models;
+  } catch (error) {
+    const normalizedError = error instanceof Error && error.name === "AbortError" ? new Error("获取 AI 模型请求超时") : error;
+    throw new Error(errorMessage(normalizedError, config));
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function requestAI(text: string, targetLanguage: string, config: AppConfig, sourceLanguage: string): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), getAITimeout(config));
+
+  try {
+    const response = await fetch(buildAIEndpoint(config.ai.baseUrl, "chat/completions"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -81,6 +120,63 @@ async function requestAI(text: string, targetLanguage: string, config: AppConfig
   } finally {
     clearTimeout(timer);
   }
+}
+
+function buildAIEndpoint(baseUrl: string, path: string): string {
+  return `${baseUrl.trim().replace(/\/+$/, "")}/${path}`;
+}
+
+function getAITimeout(config: AppConfig): number {
+  return Number.isFinite(config.ai.timeoutMs) && config.ai.timeoutMs > 0 ? config.ai.timeoutMs : 20_000;
+}
+
+function parseAIModels(payload: unknown): AIModel[] {
+  const candidates = getModelCandidates(payload);
+  const seen = new Set<string>();
+  const models: AIModel[] = [];
+
+  for (const candidate of candidates) {
+    const model = normalizeAIModel(candidate);
+    if (!model || seen.has(model.id)) continue;
+    seen.add(model.id);
+    models.push(model);
+  }
+
+  return models.sort((left, right) => left.id.localeCompare(right.id));
+}
+
+function getModelCandidates(payload: unknown): unknown[] {
+  if (Array.isArray(payload)) return payload;
+  if (!isRecord(payload)) return [];
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.models)) return payload.models;
+  return [];
+}
+
+function normalizeAIModel(value: unknown): AIModel | null {
+  if (typeof value === "string") {
+    const id = value.trim();
+    return id ? { id } : null;
+  }
+  if (!isRecord(value)) return null;
+
+  const id = firstString(value.id, value.name, value.model);
+  if (!id) return null;
+  const name = typeof value.name === "string" && value.name.trim() && value.name.trim() !== id ? value.name.trim() : undefined;
+  return name ? { id, name } : { id };
+}
+
+function firstString(...values: unknown[]): string {
+  for (const value of values) {
+    if (typeof value !== "string") continue;
+    const normalized = value.trim();
+    if (normalized) return normalized;
+  }
+  return "";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 async function readJson<T>(response: Response, fallbackMessage: string): Promise<T> {
