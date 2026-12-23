@@ -156,7 +156,7 @@ async fn newer_manual_translation_wins() {
     assert!(
         app.translate_manual(
             "new source".into(),
-            "deeplx".into(),
+            "builtin-google".into(),
             "EN".into(),
             "ZH".into()
         )

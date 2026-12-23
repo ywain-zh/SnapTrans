@@ -41,14 +41,16 @@ fn merge(target: &mut Value, source: &Value) {
         }
     }
 }
+const RETIRED_SERVICE_IDS: [&str; 3] = ["gpt-chat", "google", "deeplx"];
+
 pub fn normalize(mut config: AppConfig) -> Result<AppConfig> {
     let retired_was_enabled = config
         .translation_services
         .iter()
-        .any(|service| service.id == "gpt-chat" && service.enabled);
+        .any(|service| RETIRED_SERVICE_IDS.contains(&service.id.as_str()) && service.enabled);
     config
         .translation_services
-        .retain(|service| service.id != "gpt-chat");
+        .retain(|service| !RETIRED_SERVICE_IDS.contains(&service.id.as_str()));
     if !["balanced", "ultra-low"].contains(&config.memory_profile.as_str()) {
         return Err(AppError::new("config", "内存模式无效"));
     }
@@ -116,10 +118,15 @@ pub fn normalize(mut config: AppConfig) -> Result<AppConfig> {
             .iter()
             .any(|service| service.enabled)
     {
+        let fallback = if config.default_engine == "gpt-chat" {
+            "ai"
+        } else {
+            "builtin-google"
+        };
         config
             .translation_services
             .iter_mut()
-            .find(|service| service.id == "ai")
+            .find(|service| service.id == fallback)
             .unwrap()
             .enabled = true;
     }

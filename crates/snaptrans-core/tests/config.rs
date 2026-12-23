@@ -84,7 +84,9 @@ fn negative_monitor_origin_uses_local_scale() {
 #[test]
 fn retired_preset_is_removed_and_default_is_repaired() {
     let mut c = AppConfig::default();
-    assert!(!c.translation_services.iter().any(|s| s.id == "gpt-chat"));
+    for retired_id in ["gpt-chat", "google", "deeplx"] {
+        assert!(!c.translation_services.iter().any(|s| s.id == retired_id));
+    }
     let mut retired = c
         .translation_services
         .iter()
@@ -93,19 +95,30 @@ fn retired_preset_is_removed_and_default_is_repaired() {
         .clone();
     retired.id = "gpt-chat".into();
     retired.name = "GptWeb翻译".into();
+    let mut retired_google = retired.clone();
+    retired_google.id = "google".into();
+    retired_google.name = "Google 翻译代理".into();
+    retired_google.protocol = "google-proxy".into();
+    let mut retired_deeplx = retired.clone();
+    retired_deeplx.id = "deeplx".into();
+    retired_deeplx.name = "DeepLX".into();
+    retired_deeplx.protocol = "deeplx".into();
     let mut custom = retired.clone();
     custom.id = "custom-kept".into();
     custom.config.api_key = "kept-fixture".into();
-    c.translation_services.extend([retired, custom]);
+    c.translation_services
+        .extend([retired, retired_google, retired_deeplx, custom]);
     c.default_engine = "gpt-chat".into();
     let normalized = normalize(c.clone()).unwrap();
     assert_eq!(normalized.default_engine, "ai");
-    assert!(
-        !normalized
-            .translation_services
-            .iter()
-            .any(|s| s.id == "gpt-chat")
-    );
+    for retired_id in ["gpt-chat", "google", "deeplx"] {
+        assert!(
+            !normalized
+                .translation_services
+                .iter()
+                .any(|s| s.id == retired_id)
+        );
+    }
     assert_eq!(
         normalized
             .translation_services

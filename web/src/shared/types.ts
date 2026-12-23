@@ -195,7 +195,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     timeoutMs: 30000,
     retries: 1,
   },
-  defaultEngine: "deeplx",
+  defaultEngine: "builtin-google",
   defaultTargetLanguage: "中文",
   shortcut: "Alt+Q",
   ocrShortcut: "Alt+S",
@@ -222,8 +222,6 @@ export function createDefaultTranslationServices(config: Pick<AppConfig, "google
     make("builtin-microsoft", "微软翻译", "microsoft-free", { baseUrl: "https://edge.microsoft.com/translate/translatetext" }),
     ...Object.keys(DOUBAO_SERVICES).map((id, index) => make(id, ["豆包翻译", "豆包·火山翻译", "豆包·微软翻译"][index], "doubao-web", { baseUrl: "https://www.doubao.com/samantha/plugin/stream_article_translate", timeoutMs: 30000 })),
     make("builtin-index-translate", "哔哩翻译", "index-translate", { baseUrl: "https://index-translate.bilibili.com/v1", model: INDEX_MODELS[0], timeoutMs: 30000 }),
-    make("google", "Google 翻译代理", "google-proxy", config.google),
-    make("deeplx", "DeepLX", "deeplx", config.deeplx),
     make("ai", "AI 翻译", "openai-chat-completions", config.ai),
     make("openai-responses", "OpenAI Responses", "openai-responses", { ...config.ai, timeoutMs: Math.max(1000, Math.min(600000, config.ai.timeoutMs)), retries: 1 }, false),
   ];

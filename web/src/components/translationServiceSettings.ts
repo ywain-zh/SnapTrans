@@ -13,7 +13,7 @@ export const PROTOCOL_LABELS: Record<TranslationProtocol, string> = {
   "openai-responses": "OpenAI Responses",
 };
 
-const editableEndpoints = new Set<TranslationProtocol>(["google-proxy", "deeplx", "openai-chat-completions", "openai-responses"]);
+const editableEndpoints = new Set<TranslationProtocol>(["openai-chat-completions", "openai-responses"]);
 const aiProtocols = new Set<TranslationProtocol>(["openai-chat-completions", "openai-responses", "index-translate"]);
 
 const secretVisibilityIcons = {
@@ -231,13 +231,6 @@ export class TranslationServiceSettings {
         ${service.protocol === "index-translate" ? "" : this.field("API Key", "apiKey", cfg.apiKey, { secret: true })}`
       : "";
 
-    const proxyBlock =
-      service.protocol === "google-proxy"
-        ? `<div class="form-grid-2">${this.field("用户名", "username", cfg.username)}${this.field("密码", "password", cfg.password, { secret: true })}</div>`
-        : "";
-
-    const deeplxBlock = service.protocol === "deeplx" ? this.field("API Key", "apiKey", cfg.apiKey, { secret: true }) : "";
-
     const doubaoBlock = isDoubao
       ? `<div class="doubao-login-box">
           <div class="service-login-actions">
@@ -259,13 +252,18 @@ export class TranslationServiceSettings {
         </div>
         <div class="service-editor-header-actions">
           ${!service.builtIn ? '<button type="button" class="btn-base btn-danger-ghost btn-sm" data-action="delete">删除</button>' : ""}
+          <button type="button" class="btn-base btn-accent-soft btn-sm ${busy ? "is-loading" : ""}" data-action="test" ${busy || !service.enabled ? "disabled" : ""}>${busy ? "测试中…" : "测试服务"}</button>
           ${
             isDefault
-              ? '<span class="ui-pill ui-pill--accent">默认</span>'
+              ? '<button type="button" class="btn-base btn-default btn-sm" disabled>当前默认</button>'
               : `<button type="button" class="btn-base btn-default btn-sm" data-action="set-default" ${!service.enabled ? "disabled" : ""}>设为默认</button>`
           }
         </div>
       </header>
+
+      <div class="service-status-banner">
+        <span class="service-test-status inline-status" role="status" aria-live="polite" ${status ? `data-ok="${status.ok}"` : ""}>${busy ? "正在测试…" : escapeHtml(status?.message ?? "")}</span>
+      </div>
 
       <div class="service-editor-body">
         ${
@@ -279,8 +277,6 @@ export class TranslationServiceSettings {
         ${identityFields}
         ${endpointBlock}
         ${aiBlock}
-        ${proxyBlock}
-        ${deeplxBlock}
         ${doubaoBlock}
         <details class="service-advanced">
           <summary>
@@ -294,12 +290,7 @@ export class TranslationServiceSettings {
             ${isAi ? `<label class="field">提示词<textarea class="form-input" name="prompt" data-config="prompt" rows="4">${escapeHtml(cfg.prompt)}</textarea></label>` : ""}
           </div>
         </details>
-      </div>
-
-      <footer class="service-editor-footer">
-        <span class="service-test-status inline-status" role="status" aria-live="polite" ${status ? `data-ok="${status.ok}"` : ""}>${busy ? "测试中…" : escapeHtml(status?.message ?? "")}</span>
-        <button type="button" class="btn-base btn-accent-soft btn-sm ${busy ? "is-loading" : ""}" data-action="test" ${busy || !service.enabled ? "disabled" : ""}>${busy ? "测试中…" : "测试服务"}</button>
-      </footer>`;
+      </div>`;
   }
 
   private renderDefaultOptions(): void {

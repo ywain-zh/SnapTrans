@@ -83,10 +83,10 @@ fn config_migration_keeps_source_and_does_not_repeat() {
     assert_eq!(s.read().unwrap().default_engine, "ai");
     assert!(old.join("config.json").exists());
     let mut c = s.read().unwrap();
-    c.default_engine = "deeplx".into();
+    c.default_engine = "builtin-microsoft".into();
     s.write(&c).unwrap();
     let second = ConfigStore::open(target, Some(old), Arc::new(Writer));
-    assert_eq!(second.read().unwrap().default_engine, "deeplx");
+    assert_eq!(second.read().unwrap().default_engine, "builtin-microsoft");
     fs::remove_dir_all(p).unwrap();
 }
 #[test]

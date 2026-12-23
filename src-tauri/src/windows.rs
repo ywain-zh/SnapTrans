@@ -140,14 +140,14 @@ impl WindowManager {
             } else if result {
                 760.0
             } else {
-                680.0
+                760.0
             },
             if capture {
                 1.0
             } else if result {
                 480.0
             } else {
-                480.0
+                520.0
             },
         )
         .inner_size(
@@ -156,14 +156,14 @@ impl WindowManager {
             } else if result {
                 1040.0
             } else {
-                780.0
+                920.0
             },
             if capture {
                 600.0
             } else if result {
                 630.0
             } else {
-                540.0
+                620.0
             },
         )
         .build()
@@ -303,12 +303,12 @@ impl WindowManager {
         let decoration_height =
             outer.height.saturating_sub(inner.height) as f64 * scale / current_scale;
         let width = (if w.label() == "settings" {
-            780.0
+            920.0
         } else {
             1040.0
         }) * scale;
         let height = (if w.label() == "settings" {
-            540.0
+            620.0
         } else {
             630.0
         }) * scale;

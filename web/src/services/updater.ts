@@ -22,7 +22,7 @@ export async function getCurrentVersion(): Promise<string> {
   try {
     return await getVersion();
   } catch {
-    return "1.0.0";
+    return "1.0.1";
   }
 }
 

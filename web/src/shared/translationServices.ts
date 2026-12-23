@@ -1,6 +1,7 @@
 import { DEFAULT_CONFIG, createDefaultTranslationServices, type AppConfig, type TranslationService, type TranslationServiceCatalog } from "./types";
 
-const configurableEndpoints = new Set(["google", "deeplx", "ai", "openai-responses"]);
+const configurableEndpoints = new Set(["ai", "openai-responses"]);
+const retiredServiceIds = new Set(["gpt-chat", "google", "deeplx"]);
 
 /** Migrate once; the service list wins over compatibility fields thereafter. */
 export function normalizeTranslationServices(config: AppConfig, migrate = false): AppConfig {
@@ -8,9 +9,9 @@ export function normalizeTranslationServices(config: AppConfig, migrate = false)
   const fixed = new Map(defaults.map((service) => [service.id, service]));
   const source = migrate ? defaults : config.translationServices;
   if (!Array.isArray(source)) throw new Error("翻译服务列表无效");
-  const retiredWasEnabled = source.some((service) => service?.id === "gpt-chat" && service.enabled);
+  const retiredWasEnabled = source.some((service) => service && retiredServiceIds.has(service.id) && service.enabled);
   const ids = new Set<string>();
-  const services = source.filter((service) => service?.id !== "gpt-chat").map((service): TranslationService => {
+  const services = source.filter((service) => !service || !retiredServiceIds.has(service.id)).map((service): TranslationService => {
     if (!service || typeof service.id !== "string" || !service.id || ids.has(service.id)) throw new Error("翻译服务 ID 无效或重复");
     ids.add(service.id);
     const preset = fixed.get(service.id);
@@ -21,7 +22,7 @@ export function normalizeTranslationServices(config: AppConfig, migrate = false)
     for (const key of ["baseUrl", "apiKey", "model", "prompt", "username", "password"] as const) {
       if (typeof values[key] !== "string") throw new Error("翻译服务配置无效");
     }
-    const legacy = ["google", "deeplx", "ai"].includes(service.id);
+    const legacy = service.id === "ai";
     if (!Number.isFinite(values.timeoutMs) || values.timeoutMs <= 0 || !legacy && (values.timeoutMs < 1000 || values.timeoutMs > 600000)) throw new Error("新增服务超时时间应为 1000–600000 ms");
     if (!Number.isInteger(values.retries) || values.retries < 0 || !legacy && values.retries > 1) throw new Error("新增服务重试次数应为 0 或 1");
     // Preserve legacy retry settings; their adapters retain their original behavior.
@@ -29,20 +30,16 @@ export function normalizeTranslationServices(config: AppConfig, migrate = false)
   });
   for (const preset of defaults) if (!ids.has(preset.id)) services.push(preset);
   if (retiredWasEnabled && !services.some((service) => service.enabled)) {
-    services.find((service) => service.id === "ai")!.enabled = true;
+    const fallbackId = config.defaultEngine === "gpt-chat" ? "ai" : "builtin-google";
+    services.find((service) => service.id === fallbackId)!.enabled = true;
   }
   const enabled = services.filter((service) => service.enabled);
   if (!enabled.length) throw new Error("请至少启用一个翻译服务");
   const defaultEngine = enabled.some((service) => service.id === config.defaultEngine) ? config.defaultEngine
     : config.defaultEngine === "gpt-chat" && enabled.some((service) => service.id === "ai") ? "ai" : enabled[0].id;
-  const byId = (id: string) => services.find((service) => service.id === id)!.config;
-  const google = byId("google"), deeplx = byId("deeplx"), ai = byId("ai");
+  const ai = services.find((service) => service.id === "ai")!.config;
   const aiFields = ({ baseUrl, apiKey, model, prompt, timeoutMs, retries }: typeof ai) => ({ baseUrl, apiKey, model, prompt, timeoutMs, retries });
-  return { ...config, translationServices: services, defaultEngine,
-    google: { baseUrl: google.baseUrl, username: google.username, password: google.password, timeoutMs: google.timeoutMs },
-    deeplx: { baseUrl: deeplx.baseUrl, apiKey: deeplx.apiKey, timeoutMs: deeplx.timeoutMs },
-    ai: aiFields(ai),
-  };
+  return { ...config, translationServices: services, defaultEngine, ai: aiFields(ai) };
 }
 
 export function translationServiceCatalog(config: AppConfig): TranslationServiceCatalog {

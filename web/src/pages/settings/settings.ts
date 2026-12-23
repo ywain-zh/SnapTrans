@@ -1,6 +1,6 @@
 import "../../styles/global.css";
 import "./settings.css";
-import appIconUrl from "../../../../build/tray.png";
+import appIconUrl from "../../../../src-tauri/icons/128x128.png";
 import { DEFAULT_CONFIG, type AppConfig, type OcrProvider, type TestResult, type TranslationEngine } from "../../shared/types";
 import { SUPPORTED_LANGUAGES, normalizeLanguageCode } from "../../shared/languages";
 import { normalizeTranslationServices } from "../../shared/translationServices";
@@ -42,8 +42,6 @@ app.innerHTML = `
         <button type="button" class="nav-item active" data-target="basic" aria-current="page">${navIcons.general}<span>常规</span></button>
         <button type="button" class="nav-item" data-target="ocr">${navIcons.ocr}<span>OCR 服务</span></button>
         <button type="button" class="nav-item" data-target="services">${navIcons.services}<span>翻译服务</span></button>
-        <div class="sidebar-spacer" aria-hidden="true"></div>
-        <div class="sidebar-divider" aria-hidden="true"></div>
         <button type="button" class="nav-item" data-target="about">${navIcons.about}<span>关于</span></button>
       </nav>
     </aside>
@@ -59,9 +57,8 @@ app.innerHTML = `
               <label class="setting-row-title" for="defaultEngine">默认翻译引擎</label>
               <div class="setting-row-control">
                 <select id="defaultEngine" class="form-input">
-                  <option value="google">Google 翻译</option>
-                  <option value="deeplx">DeepLX</option>
-                  <option value="ai">AI 翻译智能体</option>
+                  <option value="builtin-google">谷歌翻译</option>
+                  <option value="ai">AI 翻译</option>
                 </select>
               </div>
             </div>
@@ -91,16 +88,20 @@ app.innerHTML = `
           <section class="setting-section">
             <label class="setting-row" for="autoStart">
               <span class="setting-row-title">开机自动启动</span>
-              <span class="ui-switch">
-                <input id="autoStart" type="checkbox" />
-                <span class="ui-switch-track" aria-hidden="true"></span>
+              <span class="setting-row-control">
+                <span class="ui-switch">
+                  <input id="autoStart" type="checkbox" />
+                  <span class="ui-switch-track" aria-hidden="true"></span>
+                </span>
               </span>
             </label>
             <label class="setting-row" for="minimizeToTray">
               <span class="setting-row-title">启动后最小化到托盘</span>
-              <span class="ui-switch">
-                <input id="minimizeToTray" type="checkbox" />
-                <span class="ui-switch-track" aria-hidden="true"></span>
+              <span class="setting-row-control">
+                <span class="ui-switch">
+                  <input id="minimizeToTray" type="checkbox" />
+                  <span class="ui-switch-track" aria-hidden="true"></span>
+                </span>
               </span>
             </label>
             <div class="setting-row">
@@ -125,32 +126,55 @@ app.innerHTML = `
       </section>
 
       <section id="about" class="panel panel--about" aria-labelledby="about-title">
-        <div class="about-view">
-          <div class="about-hero">
-            <img class="app-icon" src="${appIconUrl}" alt="SnapTrans" />
-            <div class="about-title-row">
-              <h1 id="about-title">SnapTrans</h1>
-              <span id="appVersion" class="ui-pill ui-pill--muted">v1.0.0</span>
+        <div class="panel-inner about-inner">
+          <header class="about-brand-header">
+            <img class="about-app-icon" src="${appIconUrl}" alt="SnapTrans" />
+            <div class="about-brand-copy">
+              <div class="about-title-row">
+                <h1 id="about-title">SnapTrans</h1>
+                <span id="appVersion" class="ui-pill ui-pill--accent">v1.0.1</span>
+              </div>
+              <p class="about-tagline">轻量、快速的 Windows 桌面截屏翻译与 OCR 工具</p>
             </div>
-          </div>
-          <div class="about-update-box">
-            <div class="about-update-row">
-              <span id="updateStatus" class="inline-status" role="status" aria-live="polite"></span>
-              <div class="about-update-actions">
+          </header>
+
+          <section class="about-section">
+            <div class="about-row">
+              <span class="about-row-label">版本更新</span>
+              <div class="about-row-value about-row-value--inline">
                 <button id="check-update" type="button" class="btn-base btn-default btn-sm">检查更新</button>
                 <button id="install-update" type="button" class="btn-base btn-primary btn-sm" hidden>立即更新</button>
+                <span id="updateStatus" class="inline-status" role="status" aria-live="polite"></span>
               </div>
             </div>
-            <div id="updateDetails" class="about-update-details" hidden>
+            <div id="updateDetails" class="about-update-card" hidden>
               <div id="updateVersionMeta" class="about-update-meta"></div>
               <pre id="updateNotes" class="about-update-notes"></pre>
               <progress id="updateProgress" class="about-update-progress" max="100" value="0" hidden></progress>
             </div>
-          </div>
-          <div class="about-meta-list">
-            <span class="about-meta-label">配置文件</span>
-            <p id="configPath" class="about-meta-value">读取中…</p>
-          </div>
+          </section>
+
+          <section class="about-section">
+            <div class="about-row">
+              <span class="about-row-label">配置文件</span>
+              <div class="about-row-value about-path-row">
+                <code id="configPath" class="about-path-code">读取中…</code>
+                <button id="copy-config-path" type="button" class="btn-base btn-ghost btn-xs">复制</button>
+              </div>
+            </div>
+            <div class="about-row">
+              <span class="about-row-label">项目主页</span>
+              <div class="about-row-value">
+                <span class="about-text-muted">github.com/ywain-zh/SnapTrans</span>
+              </div>
+            </div>
+            <div class="about-row">
+              <span class="about-row-label">开源协议</span>
+              <div class="about-row-value">
+                <span class="about-text-muted">MIT License</span>
+              </div>
+            </div>
+          </section>
         </div>
       </section>
 
@@ -271,6 +295,26 @@ function bindActions(): void {
   document.querySelector("#install-update")?.addEventListener("click", () => {
     void handleInstallUpdate();
   });
+  document.querySelector("#copy-config-path")?.addEventListener("click", () => {
+    const pathText = document.querySelector<HTMLElement>("#configPath")?.textContent?.trim() ?? "";
+    if (!pathText) return;
+    const copyBtn = document.querySelector<HTMLButtonElement>("#copy-config-path");
+    const done = () => {
+      if (!copyBtn) return;
+      copyBtn.textContent = "已复制";
+      window.setTimeout(() => {
+        copyBtn.textContent = "复制";
+      }, 1500);
+    };
+    const apiCopy = window.snaptrans?.result?.copy;
+    if (apiCopy) {
+      void apiCopy(pathText).then((res) => {
+        if (res.ok) done();
+      });
+    } else if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(pathText).then(done);
+    }
+  });
 
   bindShortcutRecorder();
   bindSecretVisibility();
@@ -371,9 +415,7 @@ async function handleSave(): Promise<void> {
     showSaveResult({ ok: false, message: "截屏翻译和截屏 OCR 不能使用同一个快捷键" });
     return;
   }
-  const activePanel = document.querySelector<HTMLElement>(".panel.active")?.id ?? "";
-  const validateGoogle = activePanel === "services" && serviceSettings.isGoogleProxySelected();
-  await saveConfig(validateGoogle);
+  await saveConfig(false);
 }
 
 async function saveConfig(validateGoogle = false): Promise<void> {

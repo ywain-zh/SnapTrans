@@ -23,58 +23,43 @@ export function ocrServiceSettingsHtml(secretField: SecretField): string {
         <div class="service-list-group">
           <h2>OCR 引擎</h2>
 
-          <div class="service-row ocr-row" data-ocr-row="windows">
+          <div class="service-row" data-ocr-row="windows">
             <button type="button" class="service-select" data-ocr-select="windows" aria-pressed="false">
               <span class="provider-badge" data-tone="windows" aria-hidden="true">W</span>
-              <span class="ocr-row-copy">
-                <span class="ocr-row-top">
-                  <span class="service-name-text">Windows 原生</span>
-                </span>
-                <span class="ocr-row-sub">
-                  <span id="windowsPriorityBadge" class="ui-pill ui-pill--muted">本地</span>
-                  <span class="ocr-row-usage">免额度</span>
-                </span>
+              <span class="service-name">
+                <span class="service-name-text">Windows 原生</span>
               </span>
+              <span id="windowsPriorityBadge" class="ui-pill ui-pill--muted">本地</span>
             </button>
           </div>
 
-          <div class="service-row ocr-row selected" data-ocr-row="tencent">
+          <div class="service-row selected" data-ocr-row="tencent">
             <button type="button" class="service-select" data-ocr-select="tencent" aria-pressed="true">
               <span class="provider-badge" data-tone="tencent" aria-hidden="true">云</span>
-              <span class="ocr-row-copy">
-                <span class="ocr-row-top">
-                  <span class="service-name-text">腾讯云 OCR</span>
-                  <span id="tencentProviderStatus" class="provider-dot" data-state="idle" role="img" aria-label="未测试" title="未测试"></span>
-                </span>
-                <span class="ocr-row-sub">
-                  <span id="tencentPriorityBadge" class="ui-pill ui-pill--accent">优先</span>
-                  <span class="ocr-row-usage" data-ocr-count="tencent">0 / 1000</span>
-                </span>
+              <span class="service-name">
+                <span class="service-name-text">腾讯云 OCR</span>
+                <span id="tencentProviderStatus" class="provider-dot" data-state="idle" role="img" aria-label="未测试" title="未测试"></span>
               </span>
+              <span id="tencentPriorityBadge" class="ui-pill ui-pill--accent">优先</span>
             </button>
           </div>
 
-          <div class="service-row ocr-row" data-ocr-row="baidu">
+          <div class="service-row" data-ocr-row="baidu">
             <button type="button" class="service-select" data-ocr-select="baidu" aria-pressed="false">
               <span class="provider-badge" data-tone="baidu" aria-hidden="true">百</span>
-              <span class="ocr-row-copy">
-                <span class="ocr-row-top">
-                  <span class="service-name-text">百度云 OCR</span>
-                  <span id="baiduProviderStatus" class="provider-dot" data-state="idle" role="img" aria-label="未测试" title="未测试"></span>
-                </span>
-                <span class="ocr-row-sub">
-                  <span id="baiduPriorityBadge" class="ui-pill ui-pill--muted">兜底</span>
-                  <span class="ocr-row-usage" data-ocr-count="baidu">0 / 1000</span>
-                </span>
+              <span class="service-name">
+                <span class="service-name-text">百度云 OCR</span>
+                <span id="baiduProviderStatus" class="provider-dot" data-state="idle" role="img" aria-label="未测试" title="未测试"></span>
               </span>
+              <span id="baiduPriorityBadge" class="ui-pill ui-pill--muted">兜底</span>
             </button>
           </div>
         </div>
 
-        <div class="ocr-sidebar-usage">
-          <div class="ocr-sidebar-usage-head">
+        <div class="ocr-quota-card">
+          <div class="ocr-quota-head">
             <h3 id="ocrUsageTitle">本月额度</h3>
-            <button type="button" id="refresh-ocr-usage" class="btn-base btn-ghost">刷新</button>
+            <button type="button" id="refresh-ocr-usage" class="btn-base btn-ghost btn-xs">刷新</button>
           </div>
           <div id="ocrUsageMeters" class="ocr-usage-stack"></div>
         </div>
@@ -89,9 +74,18 @@ export function ocrServiceSettingsHtml(secretField: SecretField): string {
             </div>
           </div>
           <div class="service-editor-header-actions">
+            <button id="test-windows-ocr" type="button" class="btn-base btn-accent-soft btn-sm test-button" data-ocr-test="windows" hidden>测试服务</button>
+            <button id="test-tencent-ocr" type="button" class="btn-base btn-accent-soft btn-sm test-button" data-ocr-test="tencent">测试服务</button>
+            <button id="test-baidu-ocr" type="button" class="btn-base btn-accent-soft btn-sm test-button" data-ocr-test="baidu" hidden>测试服务</button>
             <button id="ocr-set-preferred" type="button" class="btn-base btn-default btn-sm">设为优先</button>
           </div>
         </header>
+
+        <div class="service-status-banner">
+          <span id="windowsOcrStatus" class="inline-status" data-ocr-status="windows" role="status" aria-live="polite" hidden></span>
+          <span id="tencentStatus" class="inline-status" data-ocr-status="tencent" role="status" aria-live="polite"></span>
+          <span id="baiduStatus" class="inline-status" data-ocr-status="baidu" role="status" aria-live="polite" hidden></span>
+        </div>
 
         <div class="service-editor-body">
           <section class="ocr-editor-pane" data-ocr-editor="windows" hidden>
@@ -103,28 +97,16 @@ export function ocrServiceSettingsHtml(secretField: SecretField): string {
                 </select>
               </div>
             </div>
-            <div class="ocr-pane-actions">
-              <span id="windowsOcrStatus" class="inline-status" role="status" aria-live="polite"></span>
-              <button id="test-windows-ocr" type="button" class="btn-base btn-accent-soft btn-sm test-button">测试服务</button>
-            </div>
           </section>
 
           <section class="ocr-editor-pane" data-ocr-editor="tencent" aria-labelledby="ocrSelectedTitle">
             ${secretField("SecretId", "tencentSecretId")}
             ${secretField("SecretKey", "tencentSecretKey")}
-            <div class="ocr-pane-actions">
-              <span id="tencentStatus" class="inline-status" role="status" aria-live="polite"></span>
-              <button id="test-tencent-ocr" type="button" class="btn-base btn-accent-soft btn-sm test-button">测试服务</button>
-            </div>
           </section>
 
           <section class="ocr-editor-pane" data-ocr-editor="baidu" aria-labelledby="ocrSelectedTitle" hidden>
             ${secretField("API Key", "baiduApiKey")}
             ${secretField("Secret Key", "baiduSecretKey")}
-            <div class="ocr-pane-actions">
-              <span id="baiduStatus" class="inline-status" role="status" aria-live="polite"></span>
-              <button id="test-baidu-ocr" type="button" class="btn-base btn-accent-soft btn-sm test-button">测试授权</button>
-            </div>
           </section>
 
           <div class="ocr-section-divider">
@@ -133,16 +115,20 @@ export function ocrServiceSettingsHtml(secretField: SecretField): string {
             </div>
             <label class="setting-row" for="multiLanguage">
               <span class="setting-row-title">多语言识别</span>
-              <span class="ui-switch">
-                <input id="multiLanguage" type="checkbox" />
-                <span class="ui-switch-track" aria-hidden="true"></span>
+              <span class="setting-row-control">
+                <span class="ui-switch">
+                  <input id="multiLanguage" type="checkbox" />
+                  <span class="ui-switch-track" aria-hidden="true"></span>
+                </span>
               </span>
             </label>
             <label class="setting-row" for="ignoreLineBreaks">
               <span class="setting-row-title">忽略自动换行</span>
-              <span class="ui-switch">
-                <input id="ignoreLineBreaks" type="checkbox" />
-                <span class="ui-switch-track" aria-hidden="true"></span>
+              <span class="setting-row-control">
+                <span class="ui-switch">
+                  <input id="ignoreLineBreaks" type="checkbox" />
+                  <span class="ui-switch-track" aria-hidden="true"></span>
+                </span>
               </span>
             </label>
           </div>
@@ -249,6 +235,12 @@ export class OcrServiceSettings {
     this.root.querySelectorAll<HTMLElement>("[data-ocr-editor]").forEach((editor) => {
       editor.hidden = editor.dataset.ocrEditor !== this.selected;
     });
+    this.root.querySelectorAll<HTMLElement>("[data-ocr-test]").forEach((button) => {
+      button.hidden = button.dataset.ocrTest !== this.selected;
+    });
+    this.root.querySelectorAll<HTMLElement>("[data-ocr-status]").forEach((status) => {
+      status.hidden = status.dataset.ocrStatus !== this.selected;
+    });
 
     const meta = OCR_PROVIDER_META[this.selected];
     const badgeEl = this.root.querySelector<HTMLElement>("#ocrSelectedBadge")!;
@@ -273,10 +265,6 @@ export class OcrServiceSettings {
       const isActive = active === provider;
       badge.textContent = isProviderBlocked ? "已停用" : isActive ? "优先" : "兜底";
       badge.className = `ui-pill ${isProviderBlocked ? "ui-pill--danger" : isActive ? "ui-pill--accent" : "ui-pill--muted"}`;
-
-      this.root.querySelector<HTMLElement>(`[data-ocr-count="${provider}"]`)!.textContent = this.usage
-        ? `${this.usage.counts[provider]} / ${this.usage.limit}`
-        : "0 / 1000";
 
       const test = this.root.querySelector<HTMLButtonElement>(provider === "tencent" ? "#test-tencent-ocr" : "#test-baidu-ocr")!;
       if (!test.classList.contains("is-loading")) test.disabled = isProviderBlocked;

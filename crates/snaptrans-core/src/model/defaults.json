@@ -37,7 +37,7 @@
     "timeoutMs": 30000,
     "retries": 1
   },
-  "defaultEngine": "deeplx",
+  "defaultEngine": "builtin-google",
   "defaultTargetLanguage": "中文",
   "shortcut": "Alt+Q",
   "ocrShortcut": "Alt+S",
@@ -163,40 +163,6 @@
         "model": "Index-Translate-35B-A3B",
         "prompt": "你是一个专业截屏翻译助手。请把用户提供的 OCR 文本翻译成目标语言。要求准确、自然、符合上下文；保留专有名词、代码、变量名、网址、邮箱、数字和单位；不要解释，不要总结，不要添加额外内容，只输出翻译结果。",
         "timeoutMs": 30000,
-        "retries": 1,
-        "username": "",
-        "password": ""
-      }
-    },
-    {
-      "id": "google",
-      "name": "Google 翻译代理",
-      "protocol": "google-proxy",
-      "enabled": true,
-      "builtIn": true,
-      "config": {
-        "baseUrl": "https://translate.example.com/v1/translate",
-        "apiKey": "",
-        "model": "",
-        "prompt": "你是一个专业截屏翻译助手。请把用户提供的 OCR 文本翻译成目标语言。要求准确、自然、符合上下文；保留专有名词、代码、变量名、网址、邮箱、数字和单位；不要解释，不要总结，不要添加额外内容，只输出翻译结果。",
-        "timeoutMs": 15000,
-        "retries": 1,
-        "username": "",
-        "password": ""
-      }
-    },
-    {
-      "id": "deeplx",
-      "name": "DeepLX",
-      "protocol": "deeplx",
-      "enabled": true,
-      "builtIn": true,
-      "config": {
-        "baseUrl": "http://127.0.0.1:1188/translate",
-        "apiKey": "",
-        "model": "",
-        "prompt": "你是一个专业截屏翻译助手。请把用户提供的 OCR 文本翻译成目标语言。要求准确、自然、符合上下文；保留专有名词、代码、变量名、网址、邮箱、数字和单位；不要解释，不要总结，不要添加额外内容，只输出翻译结果。",
-        "timeoutMs": 15000,
         "retries": 1,
         "username": "",
         "password": ""

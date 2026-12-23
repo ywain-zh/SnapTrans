@@ -29,7 +29,7 @@ test('service list wins over legacy fields and retains independent custom instan
 test('disabled default is repaired and duplicate IDs are rejected', () => {
   const config = structuredClone(DEFAULT_CONFIG);
   config.translationServices.find(s => s.id === config.defaultEngine).enabled = false;
-  assert.equal(normalizeTranslationServices(config).defaultEngine, 'builtin-google');
+  assert.equal(normalizeTranslationServices(config).defaultEngine, 'builtin-google-2');
   config.translationServices.push(config.translationServices[0]);
   assert.throws(() => normalizeTranslationServices(config), /重复/);
 });
@@ -45,16 +45,25 @@ test('catalog exposes no credentials and language aliases remain compatible', ()
   assert.equal(normalizeLanguageCode('auto'), 'auto');
 });
 
-test('retired GptWeb preset is removed from saved configs and defaults are repaired', () => {
+test('retired presets (gpt-chat, google, deeplx) are removed from saved configs and defaults are repaired', () => {
   const config=structuredClone(DEFAULT_CONFIG);
-  assert.equal(config.translationServices.some(s=>s.id==='gpt-chat'),false);
+  for (const retiredId of ['gpt-chat', 'google', 'deeplx']) {
+    assert.equal(config.translationServices.some(s=>s.id===retiredId),false);
+  }
   const ai=config.translationServices.find(s=>s.id==='ai');
   const custom={...ai,id:'custom-kept',builtIn:false,config:{...ai.config,apiKey:'kept-fixture'}};
-  config.translationServices.push({...ai,id:'gpt-chat',name:'GptWeb翻译'},custom);
+  config.translationServices.push(
+    {...ai,id:'gpt-chat',name:'GptWeb翻译'},
+    {...ai,id:'google',name:'Google 翻译代理',protocol:'google-proxy'},
+    {...ai,id:'deeplx',name:'DeepLX',protocol:'deeplx'},
+    custom
+  );
   config.defaultEngine='gpt-chat';
   const normalized=normalizeTranslationServices(config);
   assert.equal(normalized.defaultEngine,'ai');
-  assert.equal(normalized.translationServices.some(s=>s.id==='gpt-chat'),false);
+  for (const retiredId of ['gpt-chat', 'google', 'deeplx']) {
+    assert.equal(normalized.translationServices.some(s=>s.id===retiredId),false);
+  }
   assert.equal(normalized.translationServices.find(s=>s.id==='custom-kept').config.apiKey,'kept-fixture');
   assert.deepEqual(normalizeTranslationServices(normalized),normalized);
   config.translationServices.forEach(s=>s.enabled=s.id==='gpt-chat');

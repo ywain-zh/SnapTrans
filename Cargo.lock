@@ -3638,7 +3638,7 @@ dependencies = [
 
 [[package]]
 name = "snaptrans-app"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "snaptrans-core",
  "tokio",
@@ -3646,7 +3646,7 @@ dependencies = [
 
 [[package]]
 name = "snaptrans-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "regex",
  "serde",
@@ -3656,7 +3656,7 @@ dependencies = [
 
 [[package]]
 name = "snaptrans-desktop"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "reqwest 0.13.5",
  "serde",
@@ -3680,7 +3680,7 @@ dependencies = [
 
 [[package]]
 name = "snaptrans-providers"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -3699,7 +3699,7 @@ dependencies = [
 
 [[package]]
 name = "snaptrans-storage"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "chrono",
  "serde",
@@ -3709,7 +3709,7 @@ dependencies = [
 
 [[package]]
 name = "snaptrans-win"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "image",
  "snaptrans-core",
