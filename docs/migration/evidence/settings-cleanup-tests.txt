@@ -1,9 +1,9 @@
 
-> snaptrans@0.2.0 test C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
+> snaptrans@0.2.0 test <repo>
 > pnpm run test:web && pnpm run test:rust
 
 
-> snaptrans@0.2.0 test:web C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
+> snaptrans@0.2.0 test:web <repo>
 > node --test tests/*.test.cjs
 
 TAP version 13
@@ -41,15 +41,15 @@ ok 4 - retired GptWeb preset is removed from saved configs and defaults are repa
 # todo 0
 # duration_ms 367.8012
 
-> snaptrans@0.2.0 test:rust C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
+> snaptrans@0.2.0 test:rust <repo>
 > cargo test --workspace
 
-   Compiling snaptrans-core v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-core)
-   Compiling snaptrans-providers v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-providers)
-   Compiling snaptrans-app v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-app)
-   Compiling snaptrans-storage v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-storage)
-   Compiling snaptrans-win v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-win)
-   Compiling snaptrans-desktop v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\src-tauri)
+   Compiling snaptrans-core v0.2.0 (<repo>\crates\snaptrans-core)
+   Compiling snaptrans-providers v0.2.0 (<repo>\crates\snaptrans-providers)
+   Compiling snaptrans-app v0.2.0 (<repo>\crates\snaptrans-app)
+   Compiling snaptrans-storage v0.2.0 (<repo>\crates\snaptrans-storage)
+   Compiling snaptrans-win v0.2.0 (<repo>\crates\snaptrans-win)
+   Compiling snaptrans-desktop v0.2.0 (<repo>\src-tauri)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 15.89s
      Running unittests src\lib.rs (target\debug\deps\snaptrans_app-e929a8a26eeadae0.exe)
 

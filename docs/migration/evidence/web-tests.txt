@@ -1,5 +1,5 @@
 
-> snaptrans@0.2.0 test:web C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
+> snaptrans@0.2.0 test:web <repo>
 > node --test tests/*.test.cjs
 
 TAP version 13

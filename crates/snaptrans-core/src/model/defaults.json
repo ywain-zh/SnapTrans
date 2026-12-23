@@ -24,13 +24,13 @@
     "retries": 1
   },
   "google": {
-    "baseUrl": "https://translate.zyspeed.xyz/v1/translate",
-    "username": "translator",
+    "baseUrl": "https://translate.example.com/v1/translate",
+    "username": "",
     "password": "",
     "timeoutMs": 15000
   },
   "gptChat": {
-    "baseUrl": "https://aurora.zyspeed.xyz/v1",
+    "baseUrl": "https://api.example.com/v1",
     "apiKey": "",
     "model": "auto",
     "prompt": "你是一个专业翻译助手。请把用户提供的原文翻译成目标语言。要求准确、自然、符合上下文；保留专有名词、代码、变量名、网址、邮箱、数字和单位；不要解释，不要总结，不要添加额外内容，只输出翻译结果。",
@@ -175,13 +175,13 @@
       "enabled": true,
       "builtIn": true,
       "config": {
-        "baseUrl": "https://translate.zyspeed.xyz/v1/translate",
+        "baseUrl": "https://translate.example.com/v1/translate",
         "apiKey": "",
         "model": "",
         "prompt": "你是一个专业截屏翻译助手。请把用户提供的 OCR 文本翻译成目标语言。要求准确、自然、符合上下文；保留专有名词、代码、变量名、网址、邮箱、数字和单位；不要解释，不要总结，不要添加额外内容，只输出翻译结果。",
         "timeoutMs": 15000,
         "retries": 1,
-        "username": "translator",
+        "username": "",
         "password": ""
       }
     },

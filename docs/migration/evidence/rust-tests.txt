@@ -1,4 +1,4 @@
-   Compiling snaptrans-desktop v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\src-tauri)
+   Compiling snaptrans-desktop v0.2.0 (<repo>\src-tauri)
     Finished `test` profile [unoptimized + debuginfo] target(s) in 12.30s
      Running unittests src\lib.rs (target\debug\deps\snaptrans_app-e929a8a26eeadae0.exe)
 

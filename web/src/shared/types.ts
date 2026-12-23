@@ -182,13 +182,13 @@ export const DEFAULT_CONFIG: AppConfig = {
     retries: 1,
   },
   google: {
-    baseUrl: "https://translate.zyspeed.xyz/v1/translate",
-    username: "translator",
+    baseUrl: "https://translate.example.com/v1/translate",
+    username: "",
     password: "",
     timeoutMs: 15000,
   },
   gptChat: {
-    baseUrl: "https://aurora.zyspeed.xyz/v1",
+    baseUrl: "https://api.example.com/v1",
     apiKey: "",
     model: "auto",
     prompt: DEFAULT_GPT_CHAT_PROMPT,

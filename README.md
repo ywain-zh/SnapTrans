@@ -1,44 +1,25 @@
-# SnapTrans 截屏翻译
+# SnapTrans
 
-基于 Tauri v2 + Rust 的 Windows 桌面截屏翻译工具。默认托盘启动，窗口按需创建，截图在同进程内完成。
+轻量、快速的 Windows 桌面截屏翻译与 OCR 工具，基于 Tauri v2 与 Rust 构建。
 
-## 使用
+## 特性
 
-- Alt+Q：截屏翻译；Alt+S：只识别文字。
-- 短文本在选区内显示，长文本或“主页”使用独立结果窗。
-- 结果支持复制、原文对照、重新识别、切换服务与重新翻译。
-- 设置支持快捷键、自启、窗口回收和翻译服务管理。
-- 默认平衡回收；极致模式隐藏后尽快释放窗口。
+- **轻量与低占用**：纯原生 Rust 后端与系统 WebView2 渲染，体积小巧、启动迅速，默认静默驻留系统托盘。
+- **多引擎 OCR 识别**：支持 Windows 原生离线 OCR、腾讯云 OCR 与百度云 OCR，支持优先级切换与故障降级。
+- **丰富的翻译服务**：内置谷歌、微软、豆包、哔哩翻译、DeepLX 及 OpenAI 兼容协议（Chat Completions / Responses），支持自定义多个 AI 模型与提示词。
+- **框内直译与结果对照**：短文本可直接在截屏选区内呈现译文，长文本支持在独立结果窗口中对照、编辑与多引擎切换。
+- **隐私本地化**：配置、API 密钥与会话均保存在本机，敏感凭据通过 Windows DPAPI 加密保护。
+- **在线升级**：支持在应用内检测并安装 GitHub Releases 新版本。
 
-## 开发与构建
+## 下载与安装
 
-需要 Rust stable MSVC、Visual Studio C++ 构建工具、Node.js、pnpm 和 Windows WebView2 Runtime。
+前往 [GitHub Releases](https://github.com/ywain-zh/SnapTrans/releases/latest) 下载最新的 Windows 安装包（推荐使用 `x64-setup.exe`）。
 
-依次运行 pnpm install、pnpm dev、pnpm test、pnpm dist。pnpm start 从发布目录启动。
+### 系统要求
 
-pnpm dist 生成 release/win-unpacked/SnapTrans.exe。构建前退出正在运行的发布版，防止 exe 被锁定。前端单独构建使用 pnpm build:web。
+- Windows 10 / 11（x64）
+- Microsoft Edge WebView2 Runtime（Windows 11 默认自带）
 
-## OCR
+## License
 
-支持 Windows 原生 OCR、腾讯云和百度云。Windows 引擎自带，语言组件按需安装。英语文本推荐在 Windows 设置中安装英语（美国）的“光学字符识别”，然后在本地 OCR 设置中选择 en-US。
-
-Windows OCR 离线、免额度。腾讯和百度需要配置密钥；每家按本机月份记录最多 1000 次，请求前预占，失败和识别重试也计数。账本损坏时阻止云端调用，本地 OCR 可继续使用。
-
-## 翻译
-
-支持谷歌、微软、Google 翻译代理、DeepLX、OpenAI Chat Completions / Responses、哔哩 Index 和豆包三个引擎。自定义 AI 服务可配置独立地址、密钥、模型、提示词、超时和重试。
-
-豆包在独立登录窗口完成登录，关闭后向 Rust 交接会话，并通过 Windows DPAPI 保存。三个引擎共享登录；退出会清除会话。旧版升级后首次需要重新登录。
-
-## 配置与文档
-
-配置保存在 %APPDATA%/com.snaptrans.desktop，设置页显示实际路径。升级时兼容读取旧 %APPDATA%/snaptrans 配置；用户文件不会被清理。
-
-- [打包说明](PACKAGING.md)
-- [实施计划](docs/migration/migration_plan_tauri_rust.md)
-- [代码架构图](docs/migration/architecture.md)
-- [实施进度](docs/migration/migration-progress.md)
-- [性能报告](docs/migration/performance-baseline.md)
-- [旧版清理记录](docs/migration/legacy-cleanup.md)
-
-运行验证使用 pnpm validate:tauri：独立数据目录、20 次启动和 50 次窗口循环，结果写入 docs/migration/evidence。带账号服务和多屏 DPI 的真实场景仍需实机验收。
+MIT
