@@ -29,6 +29,8 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::Builder::new().args(["--autostart"]).build())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![commands::smoke_report,commands::window_bootstrap,commands::window_ready,commands::result_state,commands::get_config,commands::config_path,commands::service_catalog,commands::copy_text,commands::ocr_options,commands::save_ocr_options,commands::ocr_usage,commands::capture_cancel,commands::capture_confirm,commands::open_result,commands::close_result,commands::retry_ocr,commands::translate_text,commands::retry_translate,commands::windows_ocr_info,commands::test_ocr,commands::test_service,commands::service_models,commands::save_config,commands::doubao_login,commands::doubao_check,commands::doubao_logout])
         .setup(move|app|{
             let data=std::env::var_os("SNAPTRANS_DATA_DIR").map(std::path::PathBuf::from).unwrap_or(app.path().app_config_dir()?);

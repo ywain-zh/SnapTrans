@@ -25,4 +25,8 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-autostart = "2"
 tauri-plugin-clipboard-manager = "2"
+tauri-plugin-process = "2"
+tauri-plugin-updater = "2"
+# 为 updater 使用的 reqwest 启用 Windows 系统代理发现，避免代理环境下检查更新失败
+reqwest_updater = { package = "reqwest", version = "0.13", default-features = false, features = ["system-proxy"] }
 uuid = { version = "1", features = ["v4"] }

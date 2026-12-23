@@ -6,6 +6,8 @@ import { SUPPORTED_LANGUAGES, normalizeLanguageCode } from "../../shared/languag
 import { normalizeTranslationServices } from "../../shared/translationServices";
 import { TranslationServiceSettings } from "../../components/translationServiceSettings";
 import { OcrServiceSettings, ocrServiceSettingsHtml } from "../../components/ocrServiceSettings";
+import { checkForUpdate, downloadAndInstallUpdate, getCurrentVersion, toUpdateErrorMessage } from "../../services/updater";
+import type { Update } from "@tauri-apps/plugin-updater";
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("App root not found");
@@ -13,6 +15,8 @@ if (!app) throw new Error("App root not found");
 let config: AppConfig = cloneConfig(DEFAULT_CONFIG);
 let serviceSettings: TranslationServiceSettings;
 let ocrSettings: OcrServiceSettings;
+let pendingUpdate: Update | null = null;
+let updateBusy = false;
 type ProviderTestState = "idle" | "loading" | "success" | "error";
 
 const navIcons = {
@@ -126,7 +130,21 @@ app.innerHTML = `
             <img class="app-icon" src="${appIconUrl}" alt="SnapTrans" />
             <div class="about-title-row">
               <h1 id="about-title">SnapTrans</h1>
-              <span class="ui-pill ui-pill--muted">v0.2.0</span>
+              <span id="appVersion" class="ui-pill ui-pill--muted">v1.0.0</span>
+            </div>
+          </div>
+          <div class="about-update-box">
+            <div class="about-update-row">
+              <span id="updateStatus" class="inline-status" role="status" aria-live="polite"></span>
+              <div class="about-update-actions">
+                <button id="check-update" type="button" class="btn-base btn-default btn-sm">检查更新</button>
+                <button id="install-update" type="button" class="btn-base btn-primary btn-sm" hidden>立即更新</button>
+              </div>
+            </div>
+            <div id="updateDetails" class="about-update-details" hidden>
+              <div id="updateVersionMeta" class="about-update-meta"></div>
+              <pre id="updateNotes" class="about-update-notes"></pre>
+              <progress id="updateProgress" class="about-update-progress" max="100" value="0" hidden></progress>
             </div>
           </div>
           <div class="about-meta-list">
@@ -167,27 +185,36 @@ async function init(): Promise<void> {
     config = await settings.getConfig();
     renderConfig();
     setDirty(false);
-    document.querySelector<HTMLParagraphElement>("#configPath")!.textContent = await settings.getConfigPath();
+    const [configPath, version] = await Promise.all([settings.getConfigPath(), getCurrentVersion()]);
+    document.querySelector<HTMLParagraphElement>("#configPath")!.textContent = configPath;
+    document.querySelector<HTMLElement>("#appVersion")!.textContent = `v${version}`;
+    settings.onCheckUpdateRequested(() => {
+      switchPanel("about");
+      void handleCheckUpdate();
+    });
   } catch (error) {
     showResult({ ok: false, message: `设置初始化失败：${errorMessage(error)}` });
   }
 }
 
-function bindNavigation(): void {
+function switchPanel(target: string): void {
   const navItems = Array.from(document.querySelectorAll<HTMLElement>(".nav-item"));
   const panels = Array.from(document.querySelectorAll<HTMLElement>(".panel"));
+  navItems.forEach((nav) => {
+    const active = nav.dataset.target === target;
+    nav.classList.toggle("active", active);
+    if (active) nav.setAttribute("aria-current", "page");
+    else nav.removeAttribute("aria-current");
+  });
+  panels.forEach((panel) => panel.classList.toggle("active", panel.id === target));
+  updateFloatingSaveBar(target);
+}
 
+function bindNavigation(): void {
+  const navItems = Array.from(document.querySelectorAll<HTMLElement>(".nav-item"));
   navItems.forEach((item) => {
     item.addEventListener("click", () => {
-      navItems.forEach((nav) => {
-        nav.classList.remove("active");
-        nav.removeAttribute("aria-current");
-      });
-      panels.forEach((panel) => panel.classList.remove("active"));
-      item.classList.add("active");
-      item.setAttribute("aria-current", "page");
-      document.querySelector(`#${item.dataset.target}`)?.classList.add("active");
-      updateFloatingSaveBar(item.dataset.target ?? "");
+      switchPanel(item.dataset.target ?? "basic");
     });
   });
 
@@ -236,6 +263,13 @@ function bindActions(): void {
       event.preventDefault();
       void handleSave();
     }
+  });
+
+  document.querySelector("#check-update")?.addEventListener("click", () => {
+    void handleCheckUpdate();
+  });
+  document.querySelector("#install-update")?.addEventListener("click", () => {
+    void handleInstallUpdate();
   });
 
   bindShortcutRecorder();
@@ -622,6 +656,98 @@ function cloneConfig(source: AppConfig): AppConfig {
     gptChat: { ...source.gptChat },
     translationServices: source.translationServices.map((service) => ({ ...service, config: { ...service.config } })),
   };
+}
+
+function setUpdateStatus(message: string, state: "idle" | "loading" | "success" | "error" = "idle"): void {
+  const status = document.querySelector<HTMLElement>("#updateStatus");
+  if (!status) return;
+  status.textContent = message;
+  if (state === "idle") {
+    delete status.dataset.ok;
+    delete status.dataset.state;
+  } else if (state === "loading") {
+    delete status.dataset.ok;
+    status.dataset.state = "loading";
+  } else {
+    status.dataset.ok = String(state === "success");
+    status.dataset.state = state;
+  }
+}
+
+async function handleCheckUpdate(): Promise<void> {
+  if (updateBusy) return;
+  updateBusy = true;
+  const checkBtn = document.querySelector<HTMLButtonElement>("#check-update")!;
+  const installBtn = document.querySelector<HTMLButtonElement>("#install-update")!;
+  const details = document.querySelector<HTMLElement>("#updateDetails")!;
+  const progress = document.querySelector<HTMLProgressElement>("#updateProgress")!;
+
+  checkBtn.disabled = true;
+  checkBtn.classList.add("is-loading");
+  installBtn.hidden = true;
+  details.hidden = true;
+  progress.hidden = true;
+  pendingUpdate = null;
+  setUpdateStatus("正在检查更新…", "loading");
+
+  try {
+    const { update, info } = await checkForUpdate();
+    document.querySelector<HTMLElement>("#appVersion")!.textContent = `v${info.currentVersion}`;
+    if (!update || !info.available) {
+      setUpdateStatus("已是最新版本", "success");
+      return;
+    }
+    pendingUpdate = update;
+    setUpdateStatus(`发现新版本 v${info.version}`, "success");
+    document.querySelector<HTMLElement>("#updateVersionMeta")!.textContent = `v${info.currentVersion} → v${info.version}`;
+    const notesEl = document.querySelector<HTMLElement>("#updateNotes")!;
+    notesEl.textContent = info.body?.trim() || "";
+    notesEl.hidden = !notesEl.textContent;
+    details.hidden = false;
+    installBtn.hidden = false;
+    installBtn.disabled = false;
+    installBtn.textContent = "立即更新";
+  } catch (error) {
+    setUpdateStatus(toUpdateErrorMessage(error, "check"), "error");
+  } finally {
+    updateBusy = false;
+    checkBtn.disabled = false;
+    checkBtn.classList.remove("is-loading");
+  }
+}
+
+async function handleInstallUpdate(): Promise<void> {
+  if (updateBusy || !pendingUpdate) return;
+  updateBusy = true;
+  const checkBtn = document.querySelector<HTMLButtonElement>("#check-update")!;
+  const installBtn = document.querySelector<HTMLButtonElement>("#install-update")!;
+  const progress = document.querySelector<HTMLProgressElement>("#updateProgress")!;
+
+  checkBtn.disabled = true;
+  installBtn.disabled = true;
+  installBtn.classList.add("is-loading");
+  installBtn.textContent = "下载中…";
+  progress.hidden = false;
+  progress.value = 0;
+  setUpdateStatus("正在下载更新…", "loading");
+
+  try {
+    await downloadAndInstallUpdate(pendingUpdate, ({ percent }) => {
+      if (percent !== undefined) {
+        progress.value = percent;
+        setUpdateStatus(`正在下载 ${percent}%`, "loading");
+      }
+    });
+    setUpdateStatus("正在安装并重启…", "loading");
+  } catch (error) {
+    setUpdateStatus(toUpdateErrorMessage(error, "install"), "error");
+    installBtn.disabled = false;
+    installBtn.textContent = "重试更新";
+    checkBtn.disabled = false;
+    updateBusy = false;
+  } finally {
+    installBtn.classList.remove("is-loading");
+  }
 }
 
 function languageOptionsHtml(): string {

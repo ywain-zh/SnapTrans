@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "SnapTrans",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "identifier": "com.snaptrans.desktop",
   "build": {
     "beforeDevCommand": "pnpm run dev:web",
@@ -11,10 +11,39 @@
   },
   "app": {
     "windows": [],
-    "security": { "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost" }
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
   },
   "bundle": {
-    "active": false,
-    "icon": ["../build/icon.ico"]
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "createUpdaterArtifacts": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": true
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERGOTI1ODcxMjAxNDEzMDMKUldRREV4UWdjVmlTMzVlSE1Lcm9BRktYb2ZQaitJOUkwLzd5eDlXM0tobkZqcnFJNVpUNWRQanQK",
+      "endpoints": [
+        "https://github.com/ywain-zh/SnapTrans/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

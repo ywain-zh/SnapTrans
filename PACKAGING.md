@@ -1,31 +1,90 @@
-# SnapTrans 打包说明
+# SnapTrans 标准打包与 GitHub Release 发布流程
 
-当前项目仅使用 Tauri v2 + Rust，固定运行产物：release/win-unpacked/SnapTrans.exe。
+当前项目基于 Tauri v2 + Rust，同时支持绿色单文件目录运行（`release/win-unpacked/SnapTrans.exe`）与正式安装版在线升级发布（NSIS + MSI + Tauri Updater）。
 
-## 标准流程
+## 1. 项目固定信息
 
-依次运行 pnpm install --frozen-lockfile、pnpm test、pnpm dist、pnpm start。
+- GitHub 仓库：`https://github.com/ywain-zh/SnapTrans`
+- 默认发布分支：`main`
+- Windows updater endpoint：`https://github.com/ywain-zh/SnapTrans/releases/latest/download/latest.json`
+- updater 平台键：`windows-x86_64`
+- updater 使用的安装包：NSIS `SnapTrans_<version>_x64-setup.exe`
+- 版本号同步文件：
+  1. `package.json`
+  2. `Cargo.toml`（`[workspace.package]`）
+  3. `src-tauri/tauri.conf.json`
+  4. `Cargo.lock`（通过 `cargo check --workspace` 自动同步）
+- updater 清单生成脚本：`scripts/generate-latest-json.ps1`
+- 独立私钥环境变量（User scope）：`SNAPTRANS_TAURI_SIGNING_PRIVATE_KEY`（与 Vaultick 的 `TAURI_SIGNING_PRIVATE_KEY` 隔离）
+- GitHub 推送 / Release Token：`GITHUB_TOKEN`（归属 `ywain-zh`）
 
-构建需要 Rust MSVC 与 Visual Studio C++ 工具链。运行需要系统 Evergreen WebView2。Windows OCR 使用系统语言组件。
+## 2. 本地绿色包与日常验证
 
-pnpm dist 依次执行 TypeScript 检查、Vite 三页构建、Cargo release 构建和产物复制。前端、图标及后端嵌入 exe，第三方许可证随运行目录发布。
+- `pnpm dev`：启动 Vite 和 Rust 桌面应用。
+- `pnpm build:web`：TypeScript 类型检查与 Vite 三页构建。
+- `pnpm test`：前端契约测试 + Rust workspace 测试。
+- `pnpm dist`：构建并复制单文件发布版至 `release/win-unpacked/SnapTrans.exe`。
+- `pnpm validate:tauri`：在独立临时数据目录运行启动与窗口生命周期烟雾验证。
 
-打包前退出发布版。脚本检测固定路径的运行进程，避免覆盖被锁定的 exe。无需 Electron、Chromium 运行包或截图 helper。
+## 3. 正式安装包与 GitHub Release 发布
 
-## 开发与验证
+### 3.1 核对版本号一致性与测试
 
-- pnpm dev：启动 Vite 和 Rust 桌面应用。
-- pnpm build:web：只检查并构建前端。
-- pnpm test：新版前端契约与 Rust workspace 测试。
-- pnpm validate:tauri：独立数据目录的启动和窗口生命周期验证。
-- pnpm generate:defaults：从前端契约生成 Rust 非秘密默认配置。
+```powershell
+$Version = '1.0.0'
+$Tag = "v$Version"
+$RepoSlug = 'ywain-zh/SnapTrans'
 
-保留 dev:tauri、build:tauri、dist:tauri 作为新版命令别名。
+pnpm run build:web
+pnpm run test
+```
 
-托盘“更新”重启当前 exe，不进行在线下载。配置保存在 AppData；打包与代码清理不会修改用户密钥、额度或登录信息。
+### 3.2 加载 SnapTrans 签名私钥并构建 NSIS / MSI
 
-## 清理说明
+切勿打印、记录或提交私钥；构建时仅加载到当前进程的 `TAURI_SIGNING_PRIVATE_KEY`：
 
-旧 Electron 源码、构建脚本、helper、研究副本和历史产物已移出项目归档。当前仅保留 crates、src-tauri、web、测试、迁移文档和 Tauri 脚本。target、node_modules、out/web 是当前构建缓存。
+```powershell
+$env:TAURI_SIGNING_PRIVATE_KEY = [Environment]::GetEnvironmentVariable('SNAPTRANS_TAURI_SIGNING_PRIVATE_KEY', 'User')
+$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = ''
+if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+  throw 'Missing user environment variable SNAPTRANS_TAURI_SIGNING_PRIVATE_KEY'
+}
 
-详细记录见 [旧版清理](docs/migration/legacy-cleanup.md)。
+try {
+  & .\node_modules\.bin\tauri.cmd build --bundles nsis,msi --config .\src-tauri\tauri.conf.json --ci
+  if ($LASTEXITCODE -ne 0) { throw 'Tauri release build failed' }
+} finally {
+  Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY, Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+### 3.3 生成 `latest.json`
+
+产物位于 `target\release\bundle\`：
+
+```powershell
+$BundleDir = '.\target\release\bundle'
+$Nsis = Join-Path $BundleDir "nsis\SnapTrans_${Version}_x64-setup.exe"
+$NsisSig = "$Nsis.sig"
+$Msi = Join-Path $BundleDir "msi\SnapTrans_${Version}_x64_en-US.msi"
+$MsiSig = "$Msi.sig"
+$LatestJson = Join-Path $BundleDir 'latest.json'
+$InstallerUrl = "https://github.com/$RepoSlug/releases/download/$Tag/$(Split-Path -Leaf $Nsis)"
+
+& .\scripts\generate-latest-json.ps1 `
+  -Version $Version `
+  -InstallerUrl $InstallerUrl `
+  -SignaturePath $NsisSig `
+  -OutputPath $LatestJson `
+  -Notes '填写本版本更新说明'
+```
+
+### 3.4 推送代码/Tag 与发布 GitHub Release
+
+按认证规范，使用 `GITHUB_TOKEN` 通过 `http.https://github.com/.extraheader` 推送 `main` 与 `$Tag`，再通过 `gh release create` 上传全部 5 个资产（NSIS + `.sig`、MSI + `.sig`、`latest.json`），发布后验证 `https://github.com/ywain-zh/SnapTrans/releases/latest/download/latest.json` 版本号、下载链接与签名一致。
+
+## 4. 在线升级机制
+
+- 用户在设置页「关于」点击「检查更新」或右键系统托盘选择「检查更新」，客户端会请求 GitHub 最新正式 Release 的 `latest.json`。
+- 下载完成后自动校验 Minisign `.sig` 签名，使用 NSIS `passive` 模式安静安装并自动重启应用。
+- 用户配置、密钥、月度 OCR 额度与豆包会话保存在 `%APPDATA%\com.snaptrans.desktop`，升级过程不会丢失数据。

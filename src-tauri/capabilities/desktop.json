@@ -2,5 +2,10 @@
   "identifier": "desktop",
   "description": "Local SnapTrans windows; remote login pages receive no IPC permissions.",
   "windows": ["capture", "result", "settings"],
-  "permissions": ["core:default", "clipboard-manager:allow-write-text"]
+  "permissions": [
+    "core:default",
+    "clipboard-manager:allow-write-text",
+    "updater:default",
+    "process:default"
+  ]
 }

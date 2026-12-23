@@ -258,6 +258,11 @@ impl WindowManager {
         }
         Ok(())
     }
+    pub async fn show_settings_for_update(self: Arc<Self>) -> Result<()> {
+        self.clone().show_settings().await?;
+        let _ = self.app.emit_to("settings", "settings:check-update", ());
+        Ok(())
+    }
     pub async fn show_result_async(self: Arc<Self>, rect: Option<CaptureRect>) -> Result<()> {
         let _create = self.creation.lock().await;
         let w = self.ensure("result")?;

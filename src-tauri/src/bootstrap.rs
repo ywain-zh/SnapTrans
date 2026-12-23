@@ -46,7 +46,7 @@ pub fn tray(app: &tauri::App) -> tauri::Result<()> {
     let ocr = MenuItem::with_id(app, "ocr", "开始 OCR 识别", true, None::<&str>)?;
     let home = MenuItem::with_id(app, "home", "主页", true, None::<&str>)?;
     let settings = MenuItem::with_id(app, "settings", "设置", true, None::<&str>)?;
-    let update = MenuItem::with_id(app, "update", "更新", true, None::<&str>)?;
+    let update = MenuItem::with_id(app, "update", "检查更新", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
@@ -66,7 +66,6 @@ pub fn tray(app: &tauri::App) -> tauri::Result<()> {
             let manager = app.state::<Arc<WindowManager>>().inner().clone();
             match event.id.as_ref() {
                 "quit" => app.exit(0),
-                "update" => app.restart(),
                 id => {
                     let id = id.to_string();
                     tauri::async_runtime::spawn(async move {
@@ -74,6 +73,7 @@ pub fn tray(app: &tauri::App) -> tauri::Result<()> {
                             "translate" => manager.start_capture("translate").await,
                             "ocr" => manager.start_capture("ocr").await,
                             "settings" => manager.show_settings().await,
+                            "update" => manager.show_settings_for_update().await,
                             _ => manager.show_result_async(None).await,
                         };
                     });
