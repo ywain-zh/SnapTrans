@@ -1,0 +1,303 @@
+{
+  "captureProbeMs": 12.906,
+  "captureTranslation": true,
+  "captureTranslationMs": 123.254,
+  "cycles": [
+    {
+      "cycle": 1,
+      "durationMs": 266.6841,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 2,
+      "durationMs": 214.6211,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 3,
+      "durationMs": 203.8216,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 4,
+      "durationMs": 203.5715,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 5,
+      "durationMs": 217.1988,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 6,
+      "durationMs": 187.12460000000002,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 7,
+      "durationMs": 203.1094,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 8,
+      "durationMs": 253.27670000000003,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 9,
+      "durationMs": 204.42489999999998,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 10,
+      "durationMs": 204.0777,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 11,
+      "durationMs": 270.0464,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 12,
+      "durationMs": 188.5914,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 13,
+      "durationMs": 204.4138,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 14,
+      "durationMs": 204.6112,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 15,
+      "durationMs": 220.57289999999998,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 16,
+      "durationMs": 219.2895,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 17,
+      "durationMs": 188.8301,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 18,
+      "durationMs": 202.8713,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 19,
+      "durationMs": 233.7101,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 20,
+      "durationMs": 216.3488,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 21,
+      "durationMs": 250.8318,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 22,
+      "durationMs": 185.3417,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 23,
+      "durationMs": 204.2002,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 24,
+      "durationMs": 203.3784,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 25,
+      "durationMs": 203.0228,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 26,
+      "durationMs": 201.21810000000002,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 27,
+      "durationMs": 203.30980000000002,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 28,
+      "durationMs": 206.5959,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 29,
+      "durationMs": 187.9066,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 30,
+      "durationMs": 220.3364,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 31,
+      "durationMs": 266.1672,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 32,
+      "durationMs": 206.5345,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 33,
+      "durationMs": 203.7969,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 34,
+      "durationMs": 204.03560000000002,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 35,
+      "durationMs": 203.0724,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 36,
+      "durationMs": 204.26579999999998,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 37,
+      "durationMs": 203.899,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 38,
+      "durationMs": 202.625,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 39,
+      "durationMs": 204.0384,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 40,
+      "durationMs": 188.5483,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 41,
+      "durationMs": 266.23429999999996,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 42,
+      "durationMs": 201.1025,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 43,
+      "durationMs": 199.1203,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 44,
+      "durationMs": 200.27880000000002,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 45,
+      "durationMs": 200.4905,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 46,
+      "durationMs": 201.441,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 47,
+      "durationMs": 205.8692,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 48,
+      "durationMs": 215.2355,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 49,
+      "durationMs": 217.7428,
+      "remainingWindows": 0
+    },
+    {
+      "cycle": 50,
+      "durationMs": 200.1967,
+      "remainingWindows": 0
+    }
+  ],
+  "idleEviction": true,
+  "inlineRendered": true,
+  "ok": true,
+  "pages": [
+    {
+      "bridge": "function",
+      "children": 1,
+      "page": "/settings.html",
+      "settingsFields": 3
+    },
+    {
+      "bridge": "function",
+      "children": 1,
+      "page": "/result.html",
+      "settingsFields": 0
+    },
+    {
+      "bridge": "function",
+      "children": 1,
+      "page": "/capture.html",
+      "settingsFields": 0
+    }
+  ],
+  "recognitionMs": [
+    40.6348,
+    38.7944,
+    39.349599999999995,
+    38.5974,
+    40.9967,
+    45.311,
+    40.223299999999995,
+    40.7599,
+    41.7369,
+    40.4405
+  ],
+  "remainingWindows": 0,
+  "resultRestored": true,
+  "windowsOcr": {
+    "available": true,
+    "languages": [
+      "en-US",
+      "zh-Hans-CN"
+    ],
+    "maxImageDimension": 10000,
+    "message": "Windows 原生 OCR 可用"
+  }
+}

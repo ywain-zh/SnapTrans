@@ -1,0 +1,162 @@
+﻿[
+    {
+        "trial":  1,
+        "trayReadyMs":  24.568199999999997,
+        "externalReadyMs":  139.6859,
+        "webviewCount":  0,
+        "workingSetMiB":  15.83984375,
+        "privateMiB":  2.59375
+    },
+    {
+        "trial":  2,
+        "trayReadyMs":  18.697200000000002,
+        "externalReadyMs":  65.97590000000001,
+        "webviewCount":  0,
+        "workingSetMiB":  15.22265625,
+        "privateMiB":  2.5546875
+    },
+    {
+        "trial":  3,
+        "trayReadyMs":  19.5777,
+        "externalReadyMs":  80.3904,
+        "webviewCount":  0,
+        "workingSetMiB":  15.23046875,
+        "privateMiB":  2.56640625
+    },
+    {
+        "trial":  4,
+        "trayReadyMs":  18.2546,
+        "externalReadyMs":  70.795200000000008,
+        "webviewCount":  0,
+        "workingSetMiB":  15.21875,
+        "privateMiB":  2.578125
+    },
+    {
+        "trial":  5,
+        "trayReadyMs":  18.7284,
+        "externalReadyMs":  69.8786,
+        "webviewCount":  0,
+        "workingSetMiB":  15.19921875,
+        "privateMiB":  2.5625
+    },
+    {
+        "trial":  6,
+        "trayReadyMs":  18.6021,
+        "externalReadyMs":  68.0603,
+        "webviewCount":  0,
+        "workingSetMiB":  15.19921875,
+        "privateMiB":  2.55859375
+    },
+    {
+        "trial":  7,
+        "trayReadyMs":  19.2424,
+        "externalReadyMs":  63.7644,
+        "webviewCount":  0,
+        "workingSetMiB":  15.203125,
+        "privateMiB":  2.54296875
+    },
+    {
+        "trial":  8,
+        "trayReadyMs":  18.5611,
+        "externalReadyMs":  84.8829,
+        "webviewCount":  0,
+        "workingSetMiB":  15.21875,
+        "privateMiB":  2.5703125
+    },
+    {
+        "trial":  9,
+        "trayReadyMs":  18.6146,
+        "externalReadyMs":  66.877800000000008,
+        "webviewCount":  0,
+        "workingSetMiB":  15.19921875,
+        "privateMiB":  2.546875
+    },
+    {
+        "trial":  10,
+        "trayReadyMs":  19.4404,
+        "externalReadyMs":  72.3416,
+        "webviewCount":  0,
+        "workingSetMiB":  15.22265625,
+        "privateMiB":  2.5703125
+    },
+    {
+        "trial":  11,
+        "trayReadyMs":  19.104,
+        "externalReadyMs":  72.5798,
+        "webviewCount":  0,
+        "workingSetMiB":  15.21484375,
+        "privateMiB":  2.57421875
+    },
+    {
+        "trial":  12,
+        "trayReadyMs":  17.2648,
+        "externalReadyMs":  72.253700000000009,
+        "webviewCount":  0,
+        "workingSetMiB":  15.21484375,
+        "privateMiB":  2.5546875
+    },
+    {
+        "trial":  13,
+        "trayReadyMs":  18.5226,
+        "externalReadyMs":  70.4042,
+        "webviewCount":  0,
+        "workingSetMiB":  15.1953125,
+        "privateMiB":  2.55078125
+    },
+    {
+        "trial":  14,
+        "trayReadyMs":  17.910100000000003,
+        "externalReadyMs":  69.2859,
+        "webviewCount":  0,
+        "workingSetMiB":  15.21484375,
+        "privateMiB":  2.55859375
+    },
+    {
+        "trial":  15,
+        "trayReadyMs":  19.2547,
+        "externalReadyMs":  72.0327,
+        "webviewCount":  0,
+        "workingSetMiB":  15.25390625,
+        "privateMiB":  2.5703125
+    },
+    {
+        "trial":  16,
+        "trayReadyMs":  20.6595,
+        "externalReadyMs":  68.0896,
+        "webviewCount":  0,
+        "workingSetMiB":  15.2109375,
+        "privateMiB":  2.5703125
+    },
+    {
+        "trial":  17,
+        "trayReadyMs":  19.6356,
+        "externalReadyMs":  69.1202,
+        "webviewCount":  0,
+        "workingSetMiB":  15.203125,
+        "privateMiB":  2.54296875
+    },
+    {
+        "trial":  18,
+        "trayReadyMs":  19.2737,
+        "externalReadyMs":  71.8822,
+        "webviewCount":  0,
+        "workingSetMiB":  15.23046875,
+        "privateMiB":  2.5625
+    },
+    {
+        "trial":  19,
+        "trayReadyMs":  17.710299999999997,
+        "externalReadyMs":  70.5741,
+        "webviewCount":  0,
+        "workingSetMiB":  15.2421875,
+        "privateMiB":  2.5546875
+    },
+    {
+        "trial":  20,
+        "trayReadyMs":  21.444499999999998,
+        "externalReadyMs":  68.422,
+        "webviewCount":  0,
+        "workingSetMiB":  15.23046875,
+        "privateMiB":  2.55859375
+    }
+]

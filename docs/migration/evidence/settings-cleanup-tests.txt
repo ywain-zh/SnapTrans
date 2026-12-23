@@ -1,0 +1,200 @@
+
+> snaptrans@0.2.0 test C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
+> pnpm run test:web && pnpm run test:rust
+
+
+> snaptrans@0.2.0 test:web C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
+> node --test tests/*.test.cjs
+
+TAP version 13
+# Subtest: service list wins over legacy fields and retains independent custom instances
+ok 1 - service list wins over legacy fields and retains independent custom instances
+  ---
+  duration_ms: 2.0125
+  type: 'test'
+  ...
+# Subtest: disabled default is repaired and duplicate IDs are rejected
+ok 2 - disabled default is repaired and duplicate IDs are rejected
+  ---
+  duration_ms: 0.5652
+  type: 'test'
+  ...
+# Subtest: catalog exposes no credentials and language aliases remain compatible
+ok 3 - catalog exposes no credentials and language aliases remain compatible
+  ---
+  duration_ms: 0.3631
+  type: 'test'
+  ...
+# Subtest: retired GptWeb preset is removed from saved configs and defaults are repaired
+ok 4 - retired GptWeb preset is removed from saved configs and defaults are repaired
+  ---
+  duration_ms: 0.599
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 367.8012
+
+> snaptrans@0.2.0 test:rust C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
+> cargo test --workspace
+
+   Compiling snaptrans-core v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-core)
+   Compiling snaptrans-providers v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-providers)
+   Compiling snaptrans-app v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-app)
+   Compiling snaptrans-storage v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-storage)
+   Compiling snaptrans-win v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\crates\snaptrans-win)
+   Compiling snaptrans-desktop v0.2.0 (C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.89s
+     Running unittests src\lib.rs (target\debug\deps\snaptrans_app-e929a8a26eeadae0.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\workflow.rs (target\debug\deps\workflow-d351a8b1ba1e5966.exe)
+
+running 5 tests
+test migrated_cloud_preference_is_honored ... ok
+test english_capture_with_han_noise_translates_from_english ... ok
+test newer_manual_translation_wins ... ok
+test cancellation_discards_uncancellable_ocr ... ok
+test local_ocr_works_without_cloud_ledger ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running unittests src\lib.rs (target\debug\deps\snaptrans_core-77b85dece612320d.exe)
+
+running 4 tests
+test domain::language::tests::scripts ... ok
+test domain::text::tests::spaces ... ok
+test domain::text::tests::preserves_every_character ... ok
+test domain::language::tests::latin_and_code ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests\config.rs (target\debug\deps\config-800bbba9dc3e3326.exe)
+
+running 6 tests
+test negative_monitor_origin_uses_local_scale ... ok
+test catalog_never_contains_credentials ... ok
+test duplicate_and_disabled_services_fail ... ok
+test independent_custom_instances_keep_blank_key ... ok
+test legacy_migration_is_idempotent ... ok
+test retired_preset_is_removed_and_default_is_repaired ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\ocr_language.rs (target\debug\deps\ocr_language-d15391168a290006.exe)
+
+running 3 tests
+test short_chinese_and_japanese_text_keep_script_detection ... ok
+test semicolons_in_english_prose_are_not_code ... ok
+test english_ocr_noise_does_not_change_source_to_chinese ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src\lib.rs (target\debug\deps\snaptrans_desktop-ad295065419b58d1.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target\debug\deps\SnapTrans-f326feb5d061bb01.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\lib.rs (target\debug\deps\snaptrans_providers-740be0a54acc0c2f.exe)
+
+running 4 tests
+test translate::tests::missing_doubao_segment ... ok
+test translate::tests::prefix_integrity ... ok
+test http::tests::fragmented_utf8 ... ok
+test translate::tests::response_completion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\http.rs (target\debug\deps\http-9217fba5045984a4.exe)
+
+running 4 tests
+test custom_openai_instance_uses_its_endpoint ... ok
+test timeout_covers_response_body ... ok
+test cancellation_stops_response_read ... ok
+test retries_transient_failure ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running unittests src\lib.rs (target\debug\deps\snaptrans_storage-5cca55d2238114d6.exe)
+
+running 3 tests
+test ocr_usage_store::tests::persistence_failure_does_not_increment ... ok
+test ocr_usage_store::tests::corrupt_is_closed ... ok
+test ocr_usage_store::tests::quota_and_restart ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests\storage.rs (target\debug\deps\storage-82599307bcd51403.exe)
+
+running 7 tests
+test late_response_cannot_restore_logged_out_session ... ok
+test new_login_invalidates_previous_response ... ok
+test new_month_preserves_history ... ok
+test session_restores_and_clears ... ok
+test opening_existing_config_persists_retired_service_removal ... ok
+test config_migration_keeps_source_and_does_not_repeat ... ok
+test parallel_reservations_cannot_exceed_cap ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running unittests src\lib.rs (target\debug\deps\snaptrans_win-1a183ad3900184fa.exe)
+
+running 3 tests
+test proxy::tests::local_services_bypass_system_proxy ... ok
+test proxy::tests::static_proxy_and_bypass ... ok
+test secret_protector::tests::roundtrip ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests snaptrans_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests snaptrans_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests snaptrans_desktop
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests snaptrans_providers
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests snaptrans_storage
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests snaptrans_win
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

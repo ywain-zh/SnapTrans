@@ -1,57 +1,31 @@
-# SnapTrans 打包文档
+# SnapTrans 打包说明
 
-以后打包统一按照本文档执行，产物固定放在 `release` 目录，不再换其他位置。
+当前项目仅使用 Tauri v2 + Rust，固定运行产物：release/win-unpacked/SnapTrans.exe。
 
-## 固定产物位置
+## 标准流程
 
-- 主运行版本：`release\win-unpacked\SnapTrans.exe`
+依次运行 pnpm install --frozen-lockfile、pnpm test、pnpm dist、pnpm start。
 
-日常本机只使用 `release\win-unpacked\SnapTrans.exe`。打包后仍然在这个路径运行，右下角托盘菜单点击“更新”会重启当前 exe，从而使用刚打好的新版本。
+构建需要 Rust MSVC 与 Visual Studio C++ 工具链。运行需要系统 Evergreen WebView2。Windows OCR 使用系统语言组件。
 
-## 标准打包步骤
+pnpm dist 依次执行 TypeScript 检查、Vite 三页构建、Cargo release 构建和产物复制。前端、图标及后端嵌入 exe，第三方许可证随运行目录发布。
 
-在项目根目录执行：
+打包前退出发布版。脚本检测固定路径的运行进程，避免覆盖被锁定的 exe。无需 Electron、Chromium 运行包或截图 helper。
 
-```powershell
-cd C:\Users\zhouyuan\Desktop\Project\Code\eSearch\SnapTrans
-Stop-Process -Name SnapTrans -Force -ErrorAction SilentlyContinue
-pnpm run dist
-Start-Process .\release\win-unpacked\SnapTrans.exe
-```
+## 开发与验证
 
-`pnpm run dist` 会自动先构建 Windows 原生截屏 helper，再执行类型检查、前端/主进程构建，并只重新生成 `release\win-unpacked` 目录包，同时清理外层残留的 portable exe。不要再保留或运行外层的 portable exe。
+- pnpm dev：启动 Vite 和 Rust 桌面应用。
+- pnpm build:web：只检查并构建前端。
+- pnpm test：新版前端契约与 Rust workspace 测试。
+- pnpm validate:tauri：独立数据目录的启动和窗口生命周期验证。
+- pnpm generate:defaults：从前端契约生成 Rust 非秘密默认配置。
 
-## Native Helper 依赖
+保留 dev:tauri、build:tauri、dist:tauri 作为新版命令别名。
 
-当前 Windows 版本内置 `resources\bin\snaptrans-capture-helper.exe`，用于轻量预截图。打包机需要安装 Rust stable MSVC 工具链，并能在命令行执行：
+托盘“更新”重启当前 exe，不进行在线下载。配置保存在 AppData；打包与代码清理不会修改用户密钥、额度或登录信息。
 
-```powershell
-cargo --version
-```
+## 清理说明
 
-如果这条命令不可用，先安装 Rust stable MSVC 后再打包。项目的 `pnpm run build:native` 会生成：
+旧 Electron 源码、构建脚本、helper、研究副本和历史产物已移出项目归档。当前仅保留 crates、src-tauri、web、测试、迁移文档和 Tauri 脚本。target、node_modules、out/web 是当前构建缓存。
 
-```text
-native\snaptrans-capture-helper\target\release\snaptrans-capture-helper.exe
-```
-
-## 更新菜单说明
-
-右下角托盘菜单里的“更新”不会联网下载，它的作用是退出并重新启动当前正在运行的 `SnapTrans.exe`。
-
-正确使用方式：
-
-1. 按上面的固定流程重新打包。
-2. 确认运行的是 `release\win-unpacked\SnapTrans.exe`。
-3. 右键托盘图标，点击“更新”。
-
-这样应用会在原有路径基础上重新启动，加载新打包出来的版本。
-
-## 注意事项
-
-- 打包前必须先关闭 SnapTrans，否则 Windows 可能锁住 exe 或 dll，导致产物没有真正覆盖。
-- 不要从 `out` 目录运行应用，`out` 只是构建中间产物。
-- 不要运行或保留外层 `SnapTrans-*-portable.exe`，统一使用 `release\win-unpacked\SnapTrans.exe`。
-- 不要手动改 `release` 输出目录，固定使用 `package.json` 里的 `build.directories.output`。
-- 图标资源固定在 `build` 目录，打包时会复制到 `release\win-unpacked\resources\build`。
-- 原生截屏 helper 固定复制到 `release\win-unpacked\resources\bin\snaptrans-capture-helper.exe`。
+详细记录见 [旧版清理](docs/migration/legacy-cleanup.md)。

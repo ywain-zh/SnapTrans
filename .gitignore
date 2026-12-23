@@ -1,7 +1,10 @@
 node_modules/
 out/
 release/
-native/**/target/
+target/
+src-tauri/gen/
+.migration-backup/
+.cf_token
 *.log
 .DS_Store
 config.json

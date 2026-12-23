@@ -8,6 +8,8 @@
     "secretKey": "YOUR_TENCENT_OCR_SECRET_KEY"
   },
   "preferredOcrProvider": "tencent",
+  "windowsOcr": { "language": "auto", "autoUpscale": true },
+  "memoryProfile": "balanced",
   "deeplx": {
     "baseUrl": "http://127.0.0.1:1188/translate",
     "apiKey": "YOUR_DEEPLX_API_KEY_OPTIONAL"
@@ -16,5 +18,31 @@
     "baseUrl": "https://api.openai.com/v1",
     "apiKey": "YOUR_OPENAI_COMPATIBLE_API_KEY",
     "model": "gpt-4o-mini"
+  },
+  "translationServices": [
+    {
+      "id": "custom-responses-example",
+      "name": "我的 Responses 翻译",
+      "protocol": "openai-responses",
+      "enabled": false,
+      "builtIn": false,
+      "config": {
+        "baseUrl": "https://api.openai.com/v1",
+        "apiKey": "YOUR_OPENAI_COMPATIBLE_API_KEY",
+        "model": "gpt-4o-mini",
+        "prompt": "请把原文翻译成目标语言，只输出译文。",
+        "timeoutMs": 20000,
+        "retries": 1,
+        "username": "",
+        "password": ""
+      }
+    }
+  ],
+  "gptChat": {
+    "baseUrl": "https://aurora.zyspeed.xyz/v1",
+    "apiKey": "YOUR_AURORA_API_KEY",
+    "model": "auto",
+    "timeoutMs": 30000,
+    "retries": 1
   }
 }

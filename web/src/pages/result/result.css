@@ -1,0 +1,252 @@
+.result-window {
+  width: 100vw;
+  height: 100vh;
+  min-width: 760px;
+  min-height: 480px;
+  border: 1px solid #b8c0cc;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.82), var(--shadow-window);
+}
+
+.result-header {
+  padding: 10px var(--space-4);
+}
+
+.title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-size-xl);
+}
+
+.status-tag {
+  background: var(--color-success);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-sm);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.status-tag[data-status="ocr-error"],
+.status-tag[data-status="translate-error"] {
+  background: var(--color-danger);
+}
+
+.close-btn {
+  border: none;
+  background: transparent;
+  color: #cccccc;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #ffffff;
+}
+
+.result-body {
+  padding: 20px 24px;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.language-row {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+.language-select {
+  max-width: 260px;
+  min-width: 170px;
+  height: 28px;
+  border: none;
+  border-bottom: 2px solid var(--color-primary);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.language-select:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.text-box {
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  padding: 16px 18px;
+  min-height: 180px;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.source-box {
+  margin-bottom: 8px;
+}
+
+.source-box {
+  background: var(--color-bg-source);
+  border-color: var(--color-border-normal);
+}
+
+.target-box {
+  background: var(--color-bg-target);
+  border-color: var(--color-border-focus);
+}
+
+.box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-sub);
+  font-size: var(--font-size-sm);
+}
+
+.copy-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-sub);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+
+.copy-btn:hover {
+  color: var(--color-primary);
+}
+
+.box-content {
+  color: var(--color-text-main);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  user-select: text;
+  white-space: pre-wrap;
+}
+
+.source-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--color-text-main);
+  font-family: inherit;
+  padding: 0;
+}
+
+.source-input::placeholder {
+  color: var(--color-text-sub);
+}
+
+.source-input:focus {
+  outline: none;
+}
+
+.message {
+  min-height: 16px;
+  color: var(--color-text-sub);
+  font-size: var(--font-size-sm);
+}
+
+.result-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border-light);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.footer-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.footer-options {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-sub);
+}
+
+.btn-ai {
+  background: #f6f2ff;
+  border-color: #d8c8ff;
+  color: #5d36c9;
+  font-weight: 500;
+}
+
+.btn-ai:hover {
+  background: #ece4ff;
+  border-color: #c7b2ff;
+  color: #4827a8;
+}
+
+.engine-select {
+  height: 28px;
+  border: 1px solid var(--color-border-normal);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-source);
+  color: var(--color-text-main);
+  font-size: var(--font-size-md);
+}
+
+.switch-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--font-size-md);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.switch-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch-control {
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: #a3a3a3;
+  position: relative;
+  transition: background 0.15s ease;
+}
+
+.switch-control::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease;
+}
+
+.switch-option input:checked + .switch-control {
+  background: var(--color-primary);
+}
+
+.switch-option input:checked + .switch-control::after {
+  transform: translateX(12px);
+}

@@ -1,0 +1,194 @@
+﻿[
+    {
+        "time":  "2026-12-20T09:43:53.7625476Z",
+        "count":  3,
+        "workingSetMiB":  103.09375,
+        "privateMiB":  25.28125
+    },
+    {
+        "time":  "2026-12-20T09:43:54.4738120Z",
+        "count":  6,
+        "workingSetMiB":  332.578125,
+        "privateMiB":  153.22265625
+    },
+    {
+        "time":  "2026-12-20T09:43:55.1902796Z",
+        "count":  6,
+        "workingSetMiB":  356.59765625,
+        "privateMiB":  176.23828125
+    },
+    {
+        "time":  "2026-12-20T09:43:55.9402218Z",
+        "count":  6,
+        "workingSetMiB":  359.16015625,
+        "privateMiB":  179.15234375
+    },
+    {
+        "time":  "2026-12-20T09:43:56.6622526Z",
+        "count":  6,
+        "workingSetMiB":  360.28125,
+        "privateMiB":  181.1015625
+    },
+    {
+        "time":  "2026-12-20T09:43:57.4084265Z",
+        "count":  6,
+        "workingSetMiB":  362.4296875,
+        "privateMiB":  182.9765625
+    },
+    {
+        "time":  "2026-12-20T09:43:58.1536515Z",
+        "count":  6,
+        "workingSetMiB":  363.6171875,
+        "privateMiB":  184.328125
+    },
+    {
+        "time":  "2026-12-20T09:43:58.9287268Z",
+        "count":  6,
+        "workingSetMiB":  364.2890625,
+        "privateMiB":  184.8125
+    },
+    {
+        "time":  "2026-12-20T09:43:59.6565517Z",
+        "count":  6,
+        "workingSetMiB":  365.47265625,
+        "privateMiB":  185.76953125
+    },
+    {
+        "time":  "2026-12-20T09:44:00.4195830Z",
+        "count":  6,
+        "workingSetMiB":  365.78125,
+        "privateMiB":  186.6328125
+    },
+    {
+        "time":  "2026-12-20T09:44:01.1539924Z",
+        "count":  6,
+        "workingSetMiB":  367.4765625,
+        "privateMiB":  187.515625
+    },
+    {
+        "time":  "2026-12-20T09:44:01.9009905Z",
+        "count":  6,
+        "workingSetMiB":  367.65234375,
+        "privateMiB":  188.58984375
+    },
+    {
+        "time":  "2026-12-20T09:44:02.6395105Z",
+        "count":  6,
+        "workingSetMiB":  367.8515625,
+        "privateMiB":  187.953125
+    },
+    {
+        "time":  "2026-12-20T09:44:03.3812957Z",
+        "count":  6,
+        "workingSetMiB":  368.46875,
+        "privateMiB":  188.921875
+    },
+    {
+        "time":  "2026-12-20T09:44:04.1244154Z",
+        "count":  6,
+        "workingSetMiB":  369.48046875,
+        "privateMiB":  189.58203125
+    },
+    {
+        "time":  "2026-12-20T09:44:04.8838039Z",
+        "count":  6,
+        "workingSetMiB":  370.13671875,
+        "privateMiB":  190.37890625
+    },
+    {
+        "time":  "2026-12-20T09:44:05.6460332Z",
+        "count":  6,
+        "workingSetMiB":  371.3359375,
+        "privateMiB":  192.19140625
+    },
+    {
+        "time":  "2026-12-20T09:44:06.3388063Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:07.0241684Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:07.7132406Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:08.3987362Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:09.0591712Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:09.7160536Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:10.3894230Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:11.0596129Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:11.7270744Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:12.3848110Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:13.0521632Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:13.7424629Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:14.3958457Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:15.0815004Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    },
+    {
+        "time":  "2026-12-20T09:44:15.7649900Z",
+        "count":  1,
+        "workingSetMiB":  47.2734375,
+        "privateMiB":  18.90234375
+    }
+]

@@ -1,63 +1,40 @@
 {
   "name": "snaptrans",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "轻量桌面截屏翻译工具",
-  "main": "./out/main/main.js",
   "author": "",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.17.0",
   "scripts": {
-    "dev": "electron-vite dev",
-    "start": "electron-vite preview",
-    "build:native": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-native-helper.ps1",
-    "build": "pnpm run build:native && tsc --noEmit && electron-vite build",
-    "pack": "pnpm run build && electron-builder --dir && pnpm run clean:release-metadata",
-    "dist": "pnpm run build && electron-builder --dir -p never && pnpm run clean:release-metadata",
-    "clean:release-metadata": "powershell -NoProfile -Command \"Remove-Item -LiteralPath 'release\\builder-debug.yml' -ErrorAction SilentlyContinue; Remove-Item -LiteralPath 'release\\builder-effective-config.yaml' -ErrorAction SilentlyContinue; Remove-Item -Path 'release\\SnapTrans-*-portable.exe' -ErrorAction SilentlyContinue\""
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev-tauri.ps1",
+    "start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-tauri.ps1",
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-tauri.ps1",
+    "pack": "pnpm run dist",
+    "dist": "pnpm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-tauri.ps1",
+    "test": "pnpm run test:web && pnpm run test:rust",
+    "test:web": "node --test tests/*.test.cjs",
+    "test:rust": "cargo test --workspace",
+    "dev:web": "vite --config vite.config.ts",
+    "build:web": "tsc --noEmit && vite build --config vite.config.ts",
+    "dev:tauri": "pnpm run dev",
+    "build:tauri": "pnpm run build",
+    "dist:tauri": "pnpm run dist",
+    "validate:tauri": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate-tauri.ps1 -Executable release/win-unpacked/SnapTrans.exe",
+    "generate:defaults": "node scripts/export-default-config.cjs"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.9.3",
-    "electron": "^40.8.5",
-    "electron-builder": "^26.8.1",
-    "electron-vite": "^4.0.0",
     "typescript": "^5.8.3",
     "vite": "^7.3.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
-      "electron",
       "esbuild"
     ]
-  },
-  "build": {
-    "appId": "com.snaptrans.desktop",
-    "productName": "SnapTrans",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "out/**",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "build",
-        "to": "build",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
-        "from": "native/snaptrans-capture-helper/target/release/snaptrans-capture-helper.exe",
-        "to": "bin/snaptrans-capture-helper.exe"
-      }
-    ],
-    "afterPack": "scripts/after-pack.cjs",
-    "win": {
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": false
-    }
   }
 }

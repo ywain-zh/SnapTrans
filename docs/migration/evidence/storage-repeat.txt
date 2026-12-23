@@ -1,0 +1,10 @@
+trial 1: passed
+trial 2: passed
+trial 3: passed
+trial 4: passed
+trial 5: passed
+trial 6: passed
+trial 7: passed
+trial 8: passed
+trial 9: passed
+trial 10: passed

@@ -1,0 +1,10 @@
+[package]
+name = "snaptrans-win"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+[dependencies]
+snaptrans-core.workspace = true
+windows.workspace = true
+image.workspace = true
+tokio.workspace = true

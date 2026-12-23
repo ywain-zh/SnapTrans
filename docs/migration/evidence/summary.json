@@ -1,0 +1,12 @@
+{
+  "binarySha256": "8ce3fe309a9b6b2aa4e2d96dd8eed1421bf9c46b921d5508211a6f84c3ff650d",
+  "binaryBytes": 7789568,
+  "rustTestsPassed": 37,
+  "webTestsPassed": 3,
+  "startupTrials": 20,
+  "windowCycles": 50,
+  "startupP50Ms": 70.4042,
+  "startupP95Ms": 84.8829,
+  "initialWorkingSetMiB": 15.2482421875,
+  "afterUseWorkingSetMiB": 47.2734375
+}

@@ -10,7 +10,7 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
-    "types": ["node", "electron"]
+    "types": ["node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "electron.vite.config.ts"]
+  "include": ["web/**/*.ts", "web/**/*.d.ts", "vite.config.ts"]
 }
